@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atmosphere Adventure: The Layer Master</title>
+<style>
+:root{--panel:rgba(16,24,56,.82);--p2:rgba(255,255,255,.08);--line:rgba(160,190,255,.25);--txt:#eaf1ff;--mut:#a9b8dd;--acc:#4fd1ff;--gold:#ffcf5a;--ok:#34d399;--bad:#fb7185}
+*{box-sizing:border-box}
+html{font-size:16px}html.proj{font-size:22px}
+body{margin:0;min-height:100vh;color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.5;background:radial-gradient(ellipse at 50% 130%,#20458f 0,#0b1538 42%,#050816 100%) fixed;overflow-x:hidden}
+button,select,textarea,input{font:inherit}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.7;animation:tw 3s infinite ease-in-out}
+@keyframes tw{50%{opacity:.15}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:90}
+#hdr{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;padding:.45rem .9rem;background:rgba(6,10,28,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#hdr[hidden],#pwrap[hidden],#presbar[hidden]{display:none}
+.brand{display:flex;flex-direction:column;line-height:1.1}.brand b{letter-spacing:.06em;font-size:.95rem}.brand small{color:var(--gold);font-size:.7rem;letter-spacing:.15em}
+.hud{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+.chip{background:var(--p2);border:1px solid var(--line);color:var(--txt);border-radius:99px;padding:.3rem .8rem;font-weight:600;font-size:.9rem;cursor:default}
+button.chip{cursor:pointer}button.chip:hover{background:rgba(255,255,255,.16)}
+#hScore.bump{animation:bump .5s}@keyframes bump{50%{transform:scale(1.25);color:var(--gold)}}
+#pwrap{position:relative;z-index:2;padding:.35rem .9rem;background:rgba(6,10,28,.6)}
+#pwrap label{font-size:.78rem;color:var(--mut)}
+.bar{height:10px;background:#ffffff1f;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fd1ff,#a78bfa,#f472b6);transition:width .5s}
+main{position:relative;z-index:1}
+.enter{animation:slin .45s ease}@keyframes slin{from{opacity:0;transform:translateY(14px)}}
+.screen{max-width:1200px;margin:0 auto;padding:1rem}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:1rem;box-shadow:0 8px 30px #0006}
+h1,h2,h3{margin:.2rem 0}p{margin:.3rem 0}small{color:var(--mut)}
+.btn{border:0;border-radius:14px;padding:.7rem 1.1rem;font-weight:700;font-size:1rem;cursor:pointer;color:#06122b;background:linear-gradient(135deg,#6be3ff,#4f9bff);box-shadow:0 4px 14px #0005;transition:transform .12s,filter .12s}
+.btn:hover:not([disabled]){transform:translateY(-2px);filter:brightness(1.1)}
+.btn.sec{background:var(--p2);color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btn.good{background:linear-gradient(135deg,#6ee7b7,#34d399)}.btn.warn{background:linear-gradient(135deg,#fda4af,#fb7185)}
+.btn.gold{background:linear-gradient(135deg,#ffe07a,#ffb347)}
+.btn.big{font-size:1.25rem;padding:1rem 1.8rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.7rem}
+.grid2{display:grid;grid-template-columns:minmax(260px,430px) 1fr;gap:1rem;margin-top:1rem}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}.brand small{display:none}.atmo{height:300px}.scene{height:290px}.rev>:last-child{order:-1}.lvhead{gap:.5rem}}
+/* intro */
+.intro{min-height:100vh;display:grid;place-items:center;padding:1rem;text-align:center}
+.intro-in{max-width:760px}
+.earth{width:min(52vw,250px);aspect-ratio:1;border-radius:50%;margin:1rem auto;position:relative;background:radial-gradient(circle at 35% 30%,#8fd8ff 0,#2a7de1 38%,#0b3d91 72%,#06204f 100%);box-shadow:0 0 50px #4fb3ffaa,inset -22px -22px 50px #000a;overflow:hidden}
+.earth:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 22% 14% at 30% 40%,#3fae5a 60%,transparent 62%),radial-gradient(ellipse 18% 24% at 62% 55%,#3fae5a 60%,transparent 62%),radial-gradient(ellipse 14% 9% at 75% 28%,#4fbf6a 60%,transparent 62%);background-size:200% 100%;animation:spin 18s linear infinite}
+@keyframes spin{to{background-position:200% 0}}
+.earthwrap{position:relative;width:min(70vw,330px);margin:0 auto}
+.earthwrap .ring{position:absolute;inset:-8%;border-radius:50%;border:2px solid;opacity:.5;animation:pulse 3s infinite}
+.earthwrap .ring:nth-child(2){inset:-16%;animation-delay:.4s}.earthwrap .ring:nth-child(3){inset:-24%;animation-delay:.8s}
+@keyframes pulse{50%{opacity:.15;transform:scale(1.03)}}
+.fly{position:absolute;font-size:1.8rem;animation:fly 6s linear infinite}
+@keyframes fly{from{transform:translate(0,0)}to{transform:translate(-160px,160px);opacity:0}}
+.warn-t{color:#ff6b6b;font-weight:800;letter-spacing:.12em;animation:blink 1s infinite}@keyframes blink{50%{opacity:.35}}
+.story{min-height:7.5rem;text-align:left;margin:.8rem auto;max-width:640px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem}
+.story p{margin:.25rem 0;animation:slin .5s}
+.tag{color:var(--gold);font-weight:700;letter-spacing:.1em}
+/* hub */
+.hubtop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;align-items:center}
+.hubstats{display:flex;gap:1.2rem}.hubstats div{text-align:center}.hubstats b{display:block;font-size:1.6rem;color:var(--gold)}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem;margin-top:1rem}
+.lvcard{display:flex;flex-direction:column;gap:.3rem;position:relative}
+.lvcard .ic{font-size:2rem}.lvcard.lock{opacity:.7}.lvcard.done{border-color:var(--ok)}
+.st{font-size:.8rem;font-weight:700}.st.ok{color:var(--ok)}.st.lk{color:var(--bad)}
+.lvcard .btn{margin-top:auto}
+.sb{display:grid;gap:.4rem}.sbrow{display:grid;grid-template-columns:7rem 1fr 3.5rem;gap:.5rem;align-items:center;padding:.25rem .4rem;border-radius:10px;cursor:pointer}
+.sbrow.cur{background:rgba(79,209,255,.15);outline:1px solid var(--acc)}.sbrow b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badges{display:flex;flex-wrap:wrap;gap:.4rem}.bdg{padding:.25rem .6rem;border-radius:99px;background:var(--p2);border:1px solid var(--line);font-size:.85rem}.bdg.off{opacity:.35;filter:grayscale(1)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}@media(max-width:860px){.two{grid-template-columns:1fr}}
+/* level shell */
+.lvhead{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between}
+.lvtitle{flex:1;min-width:200px}.lvtitle h2{font-size:1.35rem}.lvprog{min-width:140px}
+/* atmosphere diagram */
+.atmo-wrap{max-width:430px;margin:0 auto;position:relative}
+.atmo{display:flex;flex-direction:column;height:clamp(360px,64vh,540px);border-radius:14px 14px 0 0;overflow:hidden;border:1px solid var(--line);border-bottom:0}
+.band{position:relative;display:flex;align-items:center;justify-content:space-between;gap:.4rem;border:0;border-bottom:1px solid #ffffff33;color:#fff;padding:.3rem .7rem;text-align:left;cursor:pointer;min-height:0;overflow:hidden;transition:filter .2s}
+div.band{cursor:default}
+.band:hover{filter:brightness(1.18)}.band.on{box-shadow:inset 0 0 0 3px var(--lc);filter:brightness(1.25)}.band.seen:after{content:"✔";position:absolute;right:.5rem;top:.2rem;font-size:.8rem;color:#bbf7d0}
+.blabel{display:flex;flex-direction:column;background:#0008;border-left:4px solid var(--lc);border-radius:8px;padding:.15rem .5rem;line-height:1.2;z-index:2}.blabel b{font-size:.95rem}.blabel small{color:#dbe6ff;font-size:.72rem}
+.bicons{font-size:1.5rem;opacity:.9;animation:fl 4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-5px)}}
+.bslot{display:flex;flex-wrap:wrap;gap:.2rem;justify-content:flex-end;z-index:2}
+.chp{background:#0009;border:1px solid var(--ok);border-radius:8px;padding:.05rem .35rem;font-size:.75rem;animation:slin .4s}
+.band.over{outline:3px dashed var(--gold);outline-offset:-3px;filter:brightness(1.35)}
+.band.shake{animation:shake .5s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.shake{animation:shake .5s}
+.earthstrip{height:46px;border-radius:0 0 40px 40px/0 0 22px 22px;background:linear-gradient(#2e7d4f,#1b5e8c);display:grid;place-items:center;font-weight:700;border:1px solid var(--line)}
+#marker{position:absolute;left:-6px;font-size:1.7rem;transition:top .6s;z-index:5;filter:drop-shadow(0 2px 4px #000)}
+.info h3{font-size:1.5rem}.pill{display:inline-block;padding:.15rem .7rem;border-radius:99px;font-weight:700;color:#06122b;margin-right:.3rem}
+.info ul{margin:.3rem 0 .3rem 1.2rem;padding:0}.info li{margin:.2rem 0}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem}.tag2{background:var(--p2);border:1px solid var(--line);padding:.15rem .6rem;border-radius:99px;font-size:.88rem}
+.fact{background:rgba(255,207,90,.12);border:1px solid rgba(255,207,90,.5);border-radius:12px;padding:.5rem .8rem;margin-top:.6rem}
+.note{font-size:.82rem;color:var(--mut);margin-top:.5rem}
+.evi{display:flex;gap:.4rem;margin:.5rem 0}.evi span{width:2.4rem;height:2.4rem;display:grid;place-items:center;border-radius:50%;background:var(--p2);border:1px dashed var(--line)}.evi span.f{border:2px solid var(--ok);background:rgba(52,211,153,.2)}
+/* cards / drag */
+.dg{touch-action:none;user-select:none;-webkit-user-select:none}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem;min-height:70px;padding:.3rem;border-radius:12px}
+.tray.over{outline:3px dashed var(--gold)}
+.card{cursor:grab;background:linear-gradient(160deg,#233a78,#16224d);border:1px solid var(--line);border-radius:14px;padding:.6rem;text-align:center;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}.card .e{font-size:2.2rem}.card b{display:block;font-size:.92rem}.card small{display:block;line-height:1.25}
+.card.sel,.tile.sel{outline:3px solid var(--gold)}
+.dragging{opacity:.3}.ghost{position:fixed;z-index:200;pointer-events:none;opacity:.93;transform:rotate(3deg) scale(1.05);box-shadow:0 12px 30px #000a;margin:0}
+.over{outline:3px dashed var(--gold);outline-offset:-3px}
+.fb{margin-top:.8rem;border-radius:14px;padding:.7rem 1rem;border:1px solid var(--line);background:var(--p2);animation:slin .35s}
+.fb.ok{border-color:var(--ok);background:rgba(52,211,153,.14)}.fb.bad{border-color:var(--bad);background:rgba(251,113,133,.14)}
+.fb h4{margin:0 0 .2rem}
+/* puzzle */
+.slots{display:flex;flex-direction:column;gap:.4rem;max-width:430px;margin:0 auto}
+.slot{display:flex;align-items:center;gap:.6rem;min-height:3.4rem;border:2px dashed var(--line);border-radius:12px;padding:.3rem .6rem;background:var(--p2)}
+.slot .n{font-weight:800;color:var(--gold);min-width:5.5rem;font-size:.8rem;line-height:1.2}.slot.ok{border-color:var(--ok);background:rgba(52,211,153,.18)}.slot.bad{border-color:var(--bad);background:rgba(251,113,133,.18)}
+.tile{cursor:grab;border-radius:10px;padding:.45rem .9rem;font-weight:800;color:#06122b;border:1px solid #fff6;text-align:center}
+.cap{text-align:center;font-weight:700;color:var(--mut);font-size:.85rem;margin:.2rem}
+.timer{height:12px;background:#ffffff22;border-radius:99px;overflow:hidden}.timer i{display:block;height:100%;background:linear-gradient(90deg,#fb7185,#ffcf5a,#34d399);transition:width 1s linear}
+/* scene */
+.scene{position:relative;height:clamp(340px,62vh,520px);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.sky{position:absolute;inset:0 0 34px 0;display:flex;flex-direction:column}
+.sky .band{padding:.2rem .5rem}.sky .blabel b{font-size:.8rem}
+.ground{position:absolute;left:0;right:0;bottom:0;height:34px;background:linear-gradient(#2e7d4f,#1b5e8c);display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.obj{position:absolute;font-size:2.4rem;transform:translate(-50%,50%);z-index:5;filter:drop-shadow(0 0 8px #fff8)}
+.obj.burn{filter:drop-shadow(0 0 14px #ff7a1a) drop-shadow(0 0 28px #ff3b1a)}
+.aurora{position:absolute;right:3%;width:42%;display:none;z-index:3;background:linear-gradient(90deg,transparent,#34f5a0aa,#a855f7aa,#34f5a0aa,transparent);filter:blur(6px);animation:aur 3s ease-in-out infinite}
+@keyframes aur{50%{opacity:.4;transform:skewX(12deg)}}
+.altl{position:absolute;left:.5rem;bottom:40px;background:#000a;border-radius:8px;padding:.1rem .5rem;font-size:.8rem;z-index:6}
+.sctabs{display:flex;gap:.3rem;flex-wrap:wrap}.sctabs span{padding:.2rem .7rem;border-radius:99px;background:var(--p2);font-size:.82rem;border:1px solid var(--line)}.sctabs .on{background:var(--acc);color:#06122b;font-weight:700}.sctabs .dn{border-color:var(--ok)}
+.nar{margin:.6rem 0;font-size:1.02rem}.qbox h3{font-size:1.1rem;color:var(--gold)}
+.opts{display:grid;gap:.5rem;margin-top:.5rem}
+.opt{text-align:left;background:var(--p2);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;cursor:pointer}
+.opt:hover:not([disabled]){background:rgba(255,255,255,.17)}.opt.ok{border-color:var(--ok);background:rgba(52,211,153,.22)}.opt.bad{border-color:var(--bad);background:rgba(251,113,133,.2)}
+/* L5 */
+.stp{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.8rem}.stp span{padding:.2rem .8rem;border-radius:99px;background:var(--p2);border:1px solid var(--line);font-size:.85rem}.stp .on{background:var(--gold);color:#222;font-weight:800}.stp .dn{border-color:var(--ok)}
+.mrow,.tfrow,.srow{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:.5rem .7rem;margin:.4rem 0}
+.mrow select{background:#0f1a40;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:.4rem;max-width:100%}
+.ok{border-color:var(--ok)}.bad{border-color:var(--bad)}.mrow.ok,.tfrow.ok,.srow.ok,.mc.ok{background:rgba(52,211,153,.18)}.mrow.bad,.tfrow.bad,.srow.bad,.mc.bad{background:rgba(251,113,133,.18)}
+.tfb{border:1px solid var(--line);background:#0f1a40;color:var(--txt);border-radius:10px;padding:.35rem .9rem;cursor:pointer}.tfb.on{background:var(--acc);color:#06122b;font-weight:800}
+.srow{cursor:grab}.srow .rn{font-weight:800;color:var(--gold);min-width:1.4rem}.arr button{background:var(--p2);border:1px solid var(--line);color:var(--txt);border-radius:8px;cursor:pointer;padding:.1rem .5rem}
+.mc{display:flex;gap:.6rem;align-items:center;padding:.5rem .7rem;border:1px solid var(--line);border-radius:12px;margin:.4rem 0;cursor:pointer;background:var(--p2)}.mc.sel{outline:2px solid var(--acc)}
+.locked{pointer-events:none;opacity:.9}
+/* modal & misc */
+#modal-root .modal{position:fixed;inset:0;z-index:150;background:#000b;display:grid;place-items:center;padding:.6rem;overflow:auto}
+.mbox{position:relative;background:#0e1738;border:1px solid var(--line);border-radius:18px;padding:1.2rem;max-width:760px;width:100%;max-height:92vh;overflow:auto}
+.mclose{position:absolute;right:.6rem;top:.5rem;background:var(--p2);border:1px solid var(--line);color:var(--txt);border-radius:50%;width:2rem;height:2rem;cursor:pointer}
+.mbox h3{margin-right:2rem}.mbox details{margin:.5rem 0;background:var(--p2);border-radius:10px;padding:.4rem .8rem}.mbox summary{cursor:pointer;font-weight:700}
+.tbtns{display:flex;flex-wrap:wrap;gap:.4rem}.tbtns .btn{padding:.4rem .8rem;font-size:.9rem}
+.mbox input[type=text],.mbox textarea,.fld{width:100%;background:#0f1a40;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:.5rem}
+.lbrow{display:grid;grid-template-columns:2rem 1fr 4.5rem;gap:.5rem;align-items:center;padding:.5rem;border-radius:12px;margin:.3rem 0;background:var(--p2);cursor:pointer}.lbrow.cur{outline:2px solid var(--acc)}
+.pop{position:fixed;z-index:120;font-weight:900;font-size:1.6rem;color:#ffe27a;text-shadow:0 2px 8px #000;pointer-events:none;transform:translate(-50%,-50%);animation:popup 1.3s ease-out forwards}
+.pop.minus{color:#ff8fa3}@keyframes popup{to{transform:translate(-50%,-200%);opacity:0}}
+#toast{position:fixed;left:50%;bottom:4.5rem;transform:translateX(-50%);z-index:130;display:flex;flex-direction:column;gap:.3rem;align-items:center;pointer-events:none}
+#toast div{background:#0b1230;border:1px solid var(--gold);padding:.5rem 1rem;border-radius:12px;animation:slin .3s;box-shadow:0 6px 20px #000a}
+#overlay{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:radial-gradient(circle,#10205a,#030614);text-align:center;cursor:pointer}
+#overlay.on{display:grid;animation:fadein .3s}@keyframes fadein{from{opacity:0}}
+.lvintro .big{font-size:clamp(2.5rem,10vw,5rem);font-weight:900;color:var(--gold);animation:zoom 1s ease-out}@keyframes zoom{from{transform:scale(.3);opacity:0}}
+#presbar{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;background:rgba(30,12,60,.95);border-top:2px solid var(--gold);padding:.4rem}
+.cert{background:linear-gradient(135deg,#fffbea,#fdf0c8);color:#3a2a05;border:8px double #b8860b;border-radius:10px;padding:1.5rem;text-align:center}
+.cert h2{font-size:2rem;letter-spacing:.15em;color:#7a5200}.cert .tn{font-size:2rem;font-weight:800;margin:.5rem 0;color:#1d3a8a}
+body.is-dragging{cursor:grabbing}
+body.pres main{padding-bottom:9rem}
+#presbar .btn{padding:.35rem .7rem;font-size:.85rem}
+.fin-banner{text-align:center;padding:1.2rem;border-radius:18px;background:linear-gradient(135deg,#3b2a8c,#8b3a9c);border:2px solid var(--gold)}
+.fin-banner h2{font-size:clamp(1.6rem,6vw,2.6rem)}
+@media print{body *{visibility:hidden}#cert,#cert *{visibility:visible}#cert{position:fixed;inset:0;margin:0;border-radius:0}}
+</style>
+</head>
+<body>
+<div id="stars"></div><canvas id="fx"></canvas>
+<header id="hdr" hidden>
+ <div class="brand"><b>🌍 ATMOSPHERE ADVENTURE</b><small>THE LAYER MASTER</small></div>
+ <div class="hud">
+  <button class="chip" id="hTeam" title="Ganti tim"></button>
+  <span class="chip" id="hTime">⏱ 00:00</span>
+  <span class="chip" id="hScore">⭐ 0 / 1000</span>
+  <button class="chip" id="bMap" title="Peta misi">🗺️ Peta</button>
+  <button class="chip" id="bBoard" title="Papan peringkat">🏆</button>
+  <button class="chip" id="bSnd" title="Suara">🔊</button>
+  <button class="chip" id="bProj" title="Mode proyektor">📽️</button>
+  <button class="chip" id="bTch" title="Panel guru">🎓 Guru</button>
+ </div>
+</header>
+<div id="pwrap" hidden><div class="bar"><i id="pbar"></i></div><label id="pText"></label></div>
+<main id="app"></main>
+<div id="presbar" hidden></div>
+<div id="modal-root"></div><div id="toast"></div><div id="overlay"></div>
+<script>
+'use strict';
+/* ===== UTIL ===== */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmtTime=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const shuffle=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;};
+const app=$('#app');
+
+/* ===== DATA MATERI (indeks 0 = lapisan terbawah) ===== */
+const LAYERS=[
+{id:0,name:'Troposfer',color:'#38bdf8',bg:'linear-gradient(#7cc8f5,#9fd6f7)',span:20,short:'0–18 km',
+ range:'sekitar 0–8 km di kutub hingga ±18 km di wilayah tropis',trend:'Suhu TURUN ±6,5 °C setiap naik 1 km',
+ traits:['Lapisan paling bawah dan paling padat; tempat kita hidup.','Mengandung hampir seluruh uap air atmosfer.','Tempat sebagian besar fenomena cuaca terjadi.','Lebih tebal di daerah tropis daripada di kutub.'],
+ phenom:['☁️ Awan','🌧️ Hujan','🌈 Pelangi','🌬️ Angin & badai','✈️ Pesawat (dekat batas atas)'],
+ fact:'Hampir semua cuaca sehari-hari — hujan, angin, petir — terjadi di lapisan yang relatif tipis ini!',icons:['☁️','✈️'],
+ char:'Tempat awan, hujan, dan angin; suhu turun seiring ketinggian',clue:'lapisan tempat awan dan hujan terbentuk, paling dekat permukaan Bumi'},
+{id:1,name:'Stratosfer',color:'#34d399',bg:'linear-gradient(#4d86dc,#2f62c4)',span:22,short:'12–50 km',
+ range:'sekitar 12–50 km',trend:'Suhu NAIK seiring ketinggian (ozon menyerap UV)',
+ traits:['Mengandung lapisan ozon (terkonsentrasi ±15–35 km) yang menyerap sebagian besar radiasi ultraviolet Matahari.','Udara relatif stabil, hampir tanpa awan cuaca.','Balon cuaca umumnya hanya mencapai bagian bawah–tengah lapisan ini.'],
+ phenom:['🛡️ Lapisan ozon','🎈 Balon cuaca'],
+ fact:'Tanpa lapisan ozon, lebih banyak sinar UV berbahaya mencapai Bumi dan merusak makhluk hidup.',icons:['🎈','🛡️'],
+ char:'Mengandung lapisan ozon penyerap sinar UV',clue:'lapisan yang mengandung ozon dan suhunya naik seiring ketinggian'},
+{id:2,name:'Mesosfer',color:'#a78bfa',bg:'linear-gradient(#5a47c0,#4637a6)',span:22,short:'50–85 km',
+ range:'sekitar 50–85 km',trend:'Suhu TURUN lagi; bagian atasnya adalah yang terdingin (sekitar −90 °C)',
+ traits:['Udara sudah sangat tipis.','Tempat sebagian besar meteor terbakar karena gesekan dan pemampatan udara.','Merupakan lapisan terdingin atmosfer.'],
+ phenom:['☄️ Meteor terbakar','🌠 Bintang jatuh'],
+ fact:'Bintang jatuh yang kamu lihat di malam hari adalah bongkahan kecil yang terbakar di mesosfer.',icons:['☄️'],
+ char:'Tempat sebagian besar meteor terbakar',clue:'lapisan terdingin tempat sebagian besar meteor terbakar'},
+{id:3,name:'Termosfer',color:'#f472b6',bg:'linear-gradient(#32247f,#251a66)',span:22,short:'85–600 km',
+ range:'sekitar 85 km hingga 500/600 km atau lebih (batas bervariasi menurut aktivitas Matahari)',trend:'Suhu NAIK sangat tinggi (bisa >1.000 °C), tetapi udaranya sangat jarang',
+ traits:['Mencakup sebagian besar wilayah ionosfer (udara terionisasi) yang memantulkan gelombang radio.','Tempat aurora umumnya terjadi.','Banyak satelit orbit rendah dan Stasiun Luar Angkasa (ISS ±400 km) berada di sini.'],
+ phenom:['🌌 Aurora','📡 Pemantulan gelombang radio','🛰️ Satelit orbit rendah / ISS'],
+ fact:'Suhunya bisa sangat tinggi, tetapi kamu tidak akan merasa panas karena molekul udaranya sangat jarang.',icons:['🌌','🛰️'],
+ char:'Tempat aurora dan ionosfer; suhu sangat tinggi tetapi udara jarang',clue:'lapisan ionosfer tempat aurora terjadi'},
+{id:4,name:'Eksosfer',color:'#fbbf24',bg:'linear-gradient(#120f33,#0c0a26)',span:14,short:'>500–600 km',
+ range:'mulai sekitar 500–600 km, berangsur menyatu dengan ruang angkasa',trend:'Lapisan terluar; batas atasnya tidak tegas',
+ traits:['Udara paling jarang; partikelnya sangat jarang bertumbukan.','Atom ringan seperti hidrogen dan helium dapat lepas ke ruang angkasa.','Batas atasnya tidak tegas — menyatu dengan ruang angkasa.'],
+ phenom:['💨 Hidrogen & helium lepas ke angkasa','✨ Peralihan ke ruang angkasa'],
+ fact:'Tidak semua satelit ada di sini: banyak yang di termosfer, sebagian lebih tinggi lagi.',icons:['✨'],
+ char:'Lapisan terluar yang berangsur menyatu dengan ruang angkasa',clue:'lapisan paling luar yang menyatu dengan ruang angkasa'}];
+const NOTE='Batas ketinggian antarlapisan hanya perkiraan dan bervariasi (lintang, musim, aktivitas Matahari). Troposfer–termosfer dibedakan berdasarkan perubahan suhu; eksosfer adalah lapisan terluar.';
+const CARDS=[
+{id:'awan',emoji:'⛈️',title:'Awan hujan tebal',desc:'Awan menjulang gelap, hujan deras turun.',layer:0,hint:'Cari lapisan tempat uap air melimpah dan cuaca sehari-hari terjadi.',hint2:'Lapisan ini paling dekat dengan permukaan Bumi, tempat kita tinggal.',why:'Awan dan hujan terbentuk di troposfer karena hampir seluruh uap air atmosfer ada di sini.'},
+{id:'pelangi',emoji:'🌈',title:'Pelangi',desc:'Lengkung warna muncul setelah hujan.',layer:0,hint:'Pelangi butuh butir air di udara dan sinar Matahari.',hint2:'Butir air banyak terdapat di lapisan paling bawah.',why:'Pelangi terjadi saat cahaya dibiaskan butir air hujan di troposfer.'},
+{id:'ozon',emoji:'🛡️',title:'Penyerap sinar UV',desc:'Sebagian besar ultraviolet Matahari tertahan sebelum ke tanah.',layer:1,hint:'Cari lapisan yang mengandung gas ozon (O₃).',hint2:'Lapisan ini tepat di atas tempat cuaca terjadi, suhunya naik seiring ketinggian.',why:'Lapisan ozon di stratosfer menyerap sebagian besar radiasi ultraviolet Matahari.'},
+{id:'balon',emoji:'🎈',title:'Balon cuaca',desc:'Membawa alat ukur naik hingga ±30 km, lalu pecah.',layer:1,hint:'Balon pecah sekitar 30–35 km: di atas tempat cuaca, jauh di bawah tempat meteor terbakar.',hint2:'Lapisan ini terletak tepat di atas troposfer.',why:'Balon cuaca umumnya hanya mencapai stratosfer (bagian bawah–tengah), bukan seluruh lapisan atmosfer.'},
+{id:'meteor',emoji:'☄️',title:'Meteor terbakar',desc:'Bintang jatuh memijar karena gesekan dengan udara.',layer:2,hint:'Meteor memijar di lapisan yang cukup rapat untuk menimbulkan gesekan, tetapi jauh di atas stratosfer.',hint2:'Ini lapisan terdingin; letaknya di antara stratosfer dan termosfer.',why:'Sebagian besar meteor terbakar di mesosfer akibat gesekan dan pemampatan udara.'},
+{id:'aurora',emoji:'🌌',title:'Aurora',desc:'Tirai cahaya hijau-ungu di langit dekat kutub.',layer:3,hint:'Cahaya muncul saat partikel Matahari menumbuk udara terionisasi, jauh di atas tempat meteor terbakar.',hint2:'Lapisan ini mencakup sebagian besar ionosfer.',why:'Aurora terjadi terutama di wilayah termosfer/ionosfer.'},
+{id:'satelit',emoji:'🛰️',title:'Satelit orbit rendah (ISS ±400 km)',desc:'Mengorbit Bumi pada ketinggian sekitar 400 km.',layer:3,hint:'400 km jauh di atas mesosfer, tetapi belum di lapisan terluar.',hint2:'Lapisan ini bersuhu sangat tinggi namun udaranya sangat jarang.',why:'Satelit orbit rendah seperti ISS (±400 km) berada di termosfer. Satelit lain bisa lebih tinggi.'},
+{id:'gas',emoji:'💨',title:'Gas ringan lepas ke angkasa',desc:'Atom hidrogen & helium perlahan lolos.',layer:4,hint:'Gas hanya bisa lolos di lapisan yang udaranya paling jarang.',hint2:'Lapisan ini berangsur menyatu dengan ruang angkasa.',why:'Di eksosfer, atom ringan (H, He) dapat lepas ke ruang angkasa.'}];
+const LEVELS=[
+{n:1,name:'Atmosphere Explorer',icon:'🔭',max:100,mission:'Mengenali struktur atmosfer',sum:['Urutan dari permukaan Bumi: Troposfer → Stratosfer → Mesosfer → Termosfer → Eksosfer.','Perubahan suhu: turun (troposfer), naik (stratosfer), turun (mesosfer), naik (termosfer). Eksosfer = lapisan terluar.',NOTE]},
+{n:2,name:'Weather Detective',icon:'🕵️',max:200,mission:'Memecahkan kasus fenomena atmosfer',sum:['Awan, hujan, pelangi → troposfer.','Ozon penyerap UV dan balon cuaca → stratosfer.','Meteor terbakar → mesosfer.','Aurora dan satelit orbit rendah (ISS) → termosfer. Gas ringan lepas → eksosfer.']},
+{n:3,name:'Atmosphere Puzzle',icon:'🧩',max:200,mission:'Menyusun lapisan atmosfer',sum:['Urutan: Troposfer, Stratosfer, Mesosfer, Termosfer, Eksosfer.','Jembatan keledai: T-S-M-T-E → "Tiap Siswa Mencintai Tantangan Eksplorasi".']},
+{n:4,name:'The Mystery Mission',icon:'🚀',max:200,mission:'Menyelesaikan simulasi dan teka-teki',sum:['Balon cuaca umumnya mencapai stratosfer (±30–35 km) lalu pecah — bukan seluruh atmosfer.','Meteor terbakar di mesosfer; atmosfer melindungi Bumi dari benda angkasa.','Aurora terjadi di termosfer/ionosfer. Satelit mengorbit pada berbagai ketinggian, tidak semuanya di eksosfer.']},
+{n:5,name:'The Layer Master',icon:'👑',max:300,mission:'Mengalahkan tantangan Master Atmosfer',sum:['Peran atmosfer: menyerap UV (ozon), menahan panas (efek rumah kaca alami), membakar meteor, menyediakan gas untuk makhluk hidup, tempat cuaca terjadi.','Kamu sudah menghubungkan fenomena, ketinggian, dan karakteristik lima lapisan atmosfer.']}];
+const BADGES={explorer:['🔭','Penjelajah Lapisan'],detective:['🕵️','Detektif Cuaca'],puzzler:['🧩','Penyusun Lapisan'],mission:['🚀','Misi Sukses'],master:['👑','THE LAYER MASTER'],perfect:['⭐','Skor Sempurna'],nohint:['💡','Mandiri (tanpa petunjuk)'],fast:['⚡','Kilat']};
+const MASTER_PCT=80;
+
+/* ===== STATE & PENYIMPANAN (localStorage) ===== */
+const KEY='atmosphere_adventure_v1';let storageOK=true;
+const newTeam=i=>({name:'Tim '+(i+1),scores:[0,0,0,0,0],avail:[0,0,0,0,0],done:[0,0,0,0,0].map(()=>false),badges:[],time:0,hints:[0,0,0,0,0],weak:{},refl:['','',''],reflSaved:false});
+const defState=()=>({started:false,teams:[0,1,2,3,4,5].map(newTeam),cur:0,locks:[false,false,false,false,false],seq:true,mode:{proj:false,present:false,turn:false,bonus:true},muted:false});
+function loadState(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defState();if(o&&Array.isArray(o.teams)&&o.teams.length===6){o.teams=o.teams.map((t,i)=>Object.assign(newTeam(i),t));return Object.assign(d,o,{mode:Object.assign(d.mode,o.mode||{})});}}}catch(e){storageOK=false;}return defState();}
+let S=loadState();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){storageOK=false;}}
+const team=()=>S.teams[S.cur];
+const totalScore=t=>t.scores.reduce((a,b)=>a+b,0),totalAvail=t=>t.avail.reduce((a,b)=>a+b,0);
+const pctOf=t=>{const a=totalAvail(t);return a?Math.round(totalScore(t)/a*100):0;};
+let RUN=null,screen='intro',timers=[];
+const clearTimers=()=>{timers.forEach(t=>{clearInterval(t);clearTimeout(t);});timers=[];};
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t;};
+const every=(f,ms)=>{const t=setInterval(f,ms);timers.push(t);return t;};
+
+/* ===== EFEK SUARA (WebAudio, ada tombol mute) ===== */
+let AC=null;
+function tone(f,t0,d,type='sine',v=.14){if(S.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02);}catch(e){}}
+const sfx={ok(){tone(660,0,.12);tone(880,.1,.18)},bad(){tone(220,0,.18,'sawtooth',.08);tone(165,.15,.25,'sawtooth',.08)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.25))},click(){tone(500,0,.05,'square',.04)}};
+
+/* ===== EFEK VISUAL ===== */
+const fxc=$('#fx'),fctx=fxc.getContext('2d');let parts=[],raf=0;
+const sizeFx=()=>{fxc.width=innerWidth;fxc.height=innerHeight;};sizeFx();addEventListener('resize',sizeFx);
+function confetti(n=140){for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*240,y:innerHeight*.35,vx:(Math.random()-.5)*13,vy:-Math.random()*12-3,s:6+Math.random()*6,c:'hsl('+Math.random()*360+',90%,60%)',r:Math.random()*6,vr:(Math.random()-.5)*.4,life:150});if(!raf)raf=requestAnimationFrame(stepFx);}
+function stepFx(){fctx.clearRect(0,0,fxc.width,fxc.height);parts=parts.filter(p=>p.life>0);parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life--;fctx.save();fctx.translate(p.x,p.y);fctx.rotate(p.r);fctx.fillStyle=p.c;fctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);fctx.restore();});raf=parts.length?requestAnimationFrame(stepFx):0;}
+function popPoints(txt,anchor,cls=''){const r=anchor&&anchor.getBoundingClientRect?anchor.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};const d=document.createElement('div');d.className='pop '+cls;d.textContent=txt;d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1400);}
+function toast(msg){const d=document.createElement('div');d.textContent=msg;$('#toast').appendChild(d);setTimeout(()=>d.remove(),3200);}
+for(let i=0;i<90;i++){const s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*3+'s';s.style.opacity=Math.random();$('#stars').appendChild(s);}
+
+/* ===== MODAL ===== */
+function openModal(html){const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="mbox" role="dialog" aria-modal="true"><button class="mclose" aria-label="Tutup">✕</button>'+html+'</div>';m.addEventListener('mousedown',e=>{if(e.target===m)m.remove();});$('.mclose',m).onclick=()=>m.remove();$('#modal-root').appendChild(m);return m;}
+const closeModal=()=>{const l=$('#modal-root').lastElementChild;if(l)l.remove();};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+function askConfirm(msg,yes,label='Ya, lanjutkan'){const m=openModal('<h3>Konfirmasi</h3><p>'+msg+'</p><div class="row"><button class="btn warn" id="cy">'+label+'</button><button class="btn sec" id="cn">Batal</button></div>');$('#cy',m).onclick=()=>{m.remove();yes();};$('#cn',m).onclick=()=>m.remove();}
+
+/* ===== SKOR ===== */
+const speedFactor=(secs,quick)=>S.mode.bonus?clamp(1-(secs-quick)/(quick*2),0,1):1;
+/* skor item: 80% dasar + 20% bonus kecepatan, dikali faktor percobaan (1 / .6 / .35), dikurangi penalti petunjuk */
+function itemScore(full,att,secs,quick,pen){const f=[1,.6,.35][Math.min(att,3)-1],sp=speedFactor(secs,quick);const got=Math.max(0,Math.round(full*(.8+.2*sp)*f)-pen);const bonus=S.mode.bonus?Math.min(got,Math.round(full*.2*sp*f)):0;return{got,bonus};}
+function award(level,full,got,anchor,bonus=0){const t=team();t.scores[level-1]+=got;t.avail[level-1]+=full;popPoints('+'+got+(bonus?' (⚡+'+bonus+')':''),anchor);if(RUN)RUN.bonus=(RUN.bonus||0)+bonus;save();updateHud();const h=$('#hScore');h.classList.remove('bump');void h.offsetWidth;h.classList.add('bump');}
+function miss(topic){const t=team();t.weak[topic]=(t.weak[topic]||0)+1;}
+function useHint(pen){const t=team();t.hints[RUN.level-1]++;RUN.pen=(RUN.pen||0)+pen;popPoints('−'+pen,null,'minus');}
+function rotateTeam(){S.cur=(S.cur+1)%6;save();updateHud();toast('🔁 Giliran berikutnya: '+team().name);}
+const afterItem=()=>{if(S.mode.turn)rotateTeam();};
+function setProgress(f){RUN.frac=f;const b=$('#lvbar');if(b)b.style.width=Math.round(f*100)+'%';const x=$('#lvtxt');if(x)x.textContent=Math.round(f*100)+'%';updateHud();}
+function lockReason(n){if(S.locks[n-1])return'🔒 Level ini dikunci guru.';if(S.seq&&n>1&&!team().done[n-2])return'🔒 Selesaikan Level '+(n-1)+' terlebih dahulu.';return'';}
+
+/* ===== HUD ===== */
+function updateHud(){const t=team();$('#hTeam').textContent='🕵️ '+t.name+' ▾';$('#hTime').textContent='⏱ '+fmtTime(t.time);$('#hScore').textContent='⭐ '+totalScore(t)+' / 1000';const done=t.done.filter(Boolean).length;const fr=clamp((done+(RUN&&!t.done[RUN.level-1]?RUN.frac||0:0))/5,0,1);$('#pbar').style.width=Math.round(fr*100)+'%';$('#pText').textContent='Misi selesai: '+done+'/5 • Kemajuan '+Math.round(fr*100)+'%';$('#bSnd').textContent=S.muted?'🔇':'🔊';updatePres();}
+let tick=0;setInterval(()=>{if(S.started&&screen!=='intro'&&screen!=='setup'){team().time++;$('#hTime').textContent='⏱ '+fmtTime(team().time);if(++tick%5===0)save();}},1000);
+function setScreen(n){screen=n;const hide=n==='intro'||n==='setup';$('#hdr').hidden=hide;$('#pwrap').hidden=hide;document.documentElement.classList.toggle('proj',!!S.mode.proj);app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');window.scrollTo(0,0);updateHud();}
+/* ===== MODE PRESENTASI: timer diskusi ===== */
+let DISC={left:0,t:null};
+function startDisc(sec){clearInterval(DISC.t);DISC.left=sec;DISC.t=setInterval(()=>{DISC.left--;const e=$('#discT');if(e)e.textContent=DISC.left+' dtk';if(DISC.left<=0){clearInterval(DISC.t);sfx.bad();toast('⏰ Waktu diskusi habis!');}},1000);updatePres();}
+function updatePres(){const b=$('#presbar');const on=S.mode.present&&screen!=='intro'&&screen!=='setup';b.hidden=!on;document.body.classList.toggle('pres',on);if(!on)return;b.innerHTML='<b>🎤 Presentasi · '+esc(team().name)+'</b><span class="chip" id="discT">'+(DISC.left>0?DISC.left+' dtk':'diskusi')+'</span><button class="btn sec" data-d="30">Diskusi 30 dtk</button><button class="btn sec" data-d="60">60 dtk</button><button class="btn gold" id="pNext">⏭ Tim berikutnya</button>';$$('[data-d]',b).forEach(x=>x.onclick=()=>startDisc(+x.dataset.d));$('#pNext',b).onclick=()=>{rotateTeam();};}
+/* ===== DRAG & DROP: Pointer Events (mouse + sentuh) + alternatif ketuk-pilih ===== */
+function enableDrag(el,o){
+ el.classList.add('dg');el.setAttribute('tabindex','0');
+ el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&o.onTap){e.preventDefault();o.onTap(el);}});
+ el.addEventListener('pointerdown',e=>{
+  if(e.button>0||e.target.closest('button,select,input'))return;
+  const sx=e.clientX,sy=e.clientY,r=el.getBoundingClientRect(),ox=sx-r.left,oy=sy-r.top;let ghost=null,over=null,moved=false;
+  const at=(x,y)=>{const t=document.elementFromPoint(x,y);return t?t.closest(o.targetSel):null;};
+  const move=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){moved=true;ghost=el.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=r.width+'px';document.body.appendChild(ghost);el.classList.add('dragging');document.body.classList.add('is-dragging');}
+   if(moved){ghost.style.left=(ev.clientX-ox)+'px';ghost.style.top=(ev.clientY-oy)+'px';const t=at(ev.clientX,ev.clientY);if(t!==over){if(over)over.classList.remove('over');over=t;if(over)over.classList.add('over');}if(ev.cancelable)ev.preventDefault();}};
+  const up=ev=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(ghost)ghost.remove();el.classList.remove('dragging');document.body.classList.remove('is-dragging');if(over)over.classList.remove('over');
+   if(moved){const t=at(ev.clientX,ev.clientY);if(t&&ev.type==='pointerup'&&o.onDrop)o.onDrop(t,el);}else if(ev.type==='pointerup'&&o.onTap)o.onTap(el);};
+  addEventListener('pointermove',move,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);});
+}
+/* Daftar yang bisa diurutkan (seret baris atau tombol ▲▼) */
+function buildSortable(host,items,order){
+ const by={};items.forEach(i=>by[i.id]=i);
+ function render(){host.innerHTML='';order.forEach((id,idx)=>{const r=document.createElement('div');r.className='srow';r.dataset.id=id;r.innerHTML='<span><span class="rn">'+(idx+1)+'</span> '+by[id].html+'</span><span class="arr"><button aria-label="Naik" data-u>▲</button> <button aria-label="Turun" data-d>▼</button></span>';
+  $('[data-u]',r).onclick=()=>mv(idx,idx-1);$('[data-d]',r).onclick=()=>mv(idx,idx+1);
+  enableDrag(r,{targetSel:'.srow',onDrop:t=>{const a=order.indexOf(id),b=order.indexOf(t.dataset.id);if(a===b)return;order.splice(a,1);order.splice(b,0,id);render();}});host.appendChild(r);});}
+ function mv(a,b){if(b<0||b>=order.length)return;const x=order.splice(a,1)[0];order.splice(b,0,x);render();}
+ render();return{get:()=>order,set:o=>{order.splice(0,order.length,...o);render();},mark:fn=>$$('.srow',host).forEach((r,i)=>{const g=fn(r.dataset.id,i);r.classList.toggle('ok',g);r.classList.toggle('bad',!g);})};
+}
+const atmoHTML=(mode)=>{const tag=mode==='click'?'button':'div';return'<div class="atmo-wrap">'+(mode==='click'?'<div id="marker">🕵️</div>':'')+'<div class="atmo">'+[4,3,2,1,0].map(i=>{const L=LAYERS[i];return'<'+tag+' class="band" data-i="'+i+'"'+(mode==='drop'?' data-drop="1"':'')+' style="flex:'+L.span+';background:'+L.bg+';--lc:'+L.color+'"><span class="blabel"><b>'+L.name+'</b><small>'+L.short+'</small></span>'+(mode==='click'?'<span class="bicons">'+L.icons.join('')+'</span>':'<span class="bslot"></span>')+'</'+tag+'>';}).join('')+'</div><div class="earthstrip">🌍 Permukaan Bumi</div></div>';};
+function levelShell(n,inner){const L=LEVELS[n-1];return'<section class="screen"><div class="lvhead panel"><button class="btn sec" data-act="map">🗺️ Peta</button><div class="lvtitle"><small>LEVEL '+n+' · '+L.icon+'</small><h2>'+L.name+'</h2><p>Misi: '+L.mission+'</p></div><div class="lvprog"><small id="lvtxt">0%</small><div class="bar"><i id="lvbar"></i></div></div></div>'+inner+'</section>';}
+function bindCommon(){$$('[data-act="map"]').forEach(b=>b.onclick=()=>goHub());}
+function feedback(type,title,html){const f=$('#fb');if(!f)return;f.className='fb '+type;f.innerHTML='<h4>'+title+'</h4>'+html;}
+
+/* ===== INTRO ===== */
+const STORY=['⚠️ DARURAT! Sistem atmosfer Planet Bumi sedang kacau.','Awan muncul di tempat aneh, cahaya misterius menari di langit kutub, dan bintang jatuh tak bisa dikenali.','Pusat Cuaca Dunia butuh detektif atmosfer untuk menjelajahi lima lapisan atmosfer.','Kumpulkan bukti, pecahkan kasus, dan kembalikan keseimbangan atmosfer. Siapkah timmu, Detektif?'];
+function renderIntro(){clearTimers();RUN=null;setScreen('intro');const has=S.started;
+ app.innerHTML='<section class="intro"><div class="intro-in"><div class="earthwrap"><div class="ring" style="border-color:#38bdf8"></div><div class="ring" style="border-color:#a78bfa"></div><div class="ring" style="border-color:#f472b6"></div><div class="earth"></div><span class="fly" style="right:0;top:0">☄️</span><span class="fly" style="right:20%;top:-6%;animation-delay:2s">🛰️</span></div><div class="warn-t">⚠ ANOMALI ATMOSFER TERDETEKSI ⚠</div><h1 style="font-size:clamp(1.8rem,6vw,3rem)">ATMOSPHERE ADVENTURE</h1><h2 style="color:var(--gold)">THE LAYER MASTER</h2><p class="tag">Become a Weather Detective!</p><div class="story" id="story"></div><div class="row" style="justify-content:center"><button class="btn big" id="bStart">🚀 MULAI PETUALANGAN</button>'+(has?'<button class="btn sec big" id="bCont">▶ Lanjutkan</button>':'')+'</div><div class="row" style="justify-content:center"><button class="btn sec" id="bSkip">⏩ Lewati narasi</button><button class="btn sec" id="bGuide">🎓 Panduan Guru</button></div></div></section>';
+ const st=$('#story');let i=0;const add=()=>{if(i<STORY.length){const p=document.createElement('p');p.textContent=STORY[i++];st.appendChild(p);later(add,1700);}};add();
+ $('#bSkip').onclick=()=>{clearTimers();st.innerHTML=STORY.map(s=>'<p>'+s+'</p>').join('');};
+ $('#bGuide').onclick=showGuide;
+ $('#bStart').onclick=()=>{sfx.click();if(S.started)askConfirm('Sudah ada progres tersimpan. Mulai petualangan baru akan menghapusnya.',()=>{S=defState();save();renderSetup();},'Mulai baru');else renderSetup();};
+ if(has)$('#bCont').onclick=()=>{sfx.click();goHub();};}
+function renderSetup(){setScreen('setup');
+ app.innerHTML='<section class="screen"><div class="panel" style="max-width:760px;margin:1rem auto"><h2>🕵️ Bentuk Tim Detektif</h2><p>Beri nama untuk 6 tim (nama boleh diubah lagi di Panel Guru).</p><div id="tn"></div><p style="margin-top:.8rem"><b>Tim yang bermain pertama:</b> <select id="first" class="fld" style="width:auto"></select></p><div class="row"><label><input type="checkbox" id="mProj"> 📽️ Mode proyektor</label><label><input type="checkbox" id="mPres"> 🎤 Mode presentasi guru</label><label><input type="checkbox" id="mTurn"> 🔁 Mode bergantian</label></div><p id="err" style="color:var(--bad);min-height:1.4rem"></p><button class="btn big" id="go">MASUK MARKAS ▶</button></div></section>';
+ $('#tn').innerHTML=S.teams.map((t,i)=>'<div class="row"><b style="min-width:3.5rem">Tim '+(i+1)+'</b><input type="text" class="fld" maxlength="20" data-i="'+i+'" value="'+esc(t.name)+'" style="flex:1"></div>').join('');
+ $('#first').innerHTML=S.teams.map((t,i)=>'<option value="'+i+'">Tim '+(i+1)+'</option>').join('');
+ $('#go').onclick=()=>{const ins=$$('#tn input'),names=ins.map((x,i)=>x.value.trim()||('Tim '+(i+1)));if(new Set(names.map(n=>n.toLowerCase())).size<6){$('#err').textContent='Nama tim tidak boleh sama. Silakan ubah.';return;}
+  names.forEach((n,i)=>S.teams[i].name=n);S.cur=+$('#first').value;S.mode.proj=$('#mProj').checked;S.mode.present=$('#mPres').checked;S.mode.turn=$('#mTurn').checked;S.started=true;save();sfx.ok();goHub();};}
+
+/* ===== HUB (PETA MISI) ===== */
+function goHub(){clearTimers();RUN=null;renderHub();}
+function renderHub(){setScreen('hub');const t=team(),done=t.done.filter(Boolean).length;
+ app.innerHTML='<section class="screen"><div class="hubtop panel"><div><h2>🕵️ Markas Detektif Atmosfer</h2><p><b>'+esc(t.name)+'</b>, pilih misi berikutnya. Kumpulkan bukti dan kembalikan keseimbangan atmosfer!</p>'+(S.mode.turn?'<p class="note">🔁 Mode bergantian aktif: giliran tim berganti setiap tugas selesai.</p>':'')+'</div><div class="hubstats"><div><b>'+done+'/5</b><small>misi selesai</small></div><div><b>'+totalScore(t)+'</b><small>poin</small></div><div><b>'+pctOf(t)+'%</b><small>ketepatan</small></div></div></div>'
+ +'<div class="levels">'+LEVELS.map(L=>{const lr=lockReason(L.n),d=t.done[L.n-1];return'<div class="panel lvcard '+(lr?'lock':'')+(d?' done':'')+'"><span class="ic">'+L.icon+'</span><small>LEVEL '+L.n+'</small><b>'+L.name+'</b><small>'+L.mission+'</small><span class="st '+(d?'ok':lr?'lk':'')+'">'+(d?'✅ Selesai · '+t.scores[L.n-1]+'/'+L.max:lr?lr:'Maks. '+L.max+' poin')+'</span><button class="btn '+(lr?'sec':'')+'" data-lv="'+L.n+'">'+(lr?'🔒 Terkunci':d?'↻ Main ulang':'▶ Mulai')+'</button></div>';}).join('')+'</div>'
+ +'<div class="two"><div class="panel"><h3>🏆 Papan Skor Tim</h3><div class="sb" id="sb"></div><div class="row"><button class="btn sec" id="hLb">Papan peringkat</button></div></div><div class="panel"><h3>🏅 Lencana '+esc(t.name)+'</h3><div class="badges">'+Object.keys(BADGES).map(k=>'<span class="bdg '+(t.badges.includes(k)?'':'off')+'" title="'+BADGES[k][1]+'">'+BADGES[k][0]+' '+BADGES[k][1]+'</span>').join('')+'</div><div class="row"><button class="btn gold" id="hRep">📊 Rapor & Sertifikat</button><button class="btn sec" id="hRs">Reset skor</button><button class="btn sec" id="hRe">Mulai ulang permainan</button></div></div></div></section>';
+ $('#sb').innerHTML=S.teams.map((x,i)=>'<div class="sbrow '+(i===S.cur?'cur':'')+'" data-t="'+i+'"><b>'+esc(x.name)+'</b><div class="bar"><i style="width:'+totalScore(x)/10+'%"></i></div><span>'+totalScore(x)+'</span></div>').join('');
+ $$('[data-t]').forEach(r=>r.onclick=()=>switchTeam(+r.dataset.t));
+ $$('[data-lv]').forEach(b=>b.onclick=()=>startLevel(+b.dataset.lv));
+ $('#hLb').onclick=showBoard;$('#hRep').onclick=renderFinal;
+ $('#hRs').onclick=()=>askConfirm('Semua skor dan lencana semua tim akan dihapus (nama tim tetap).',resetScores,'Reset skor');
+ $('#hRe').onclick=()=>askConfirm('Seluruh permainan (termasuk nama tim) akan dihapus dan kembali ke awal.',resetAll,'Mulai ulang');}
+function resetScores(){const names=S.teams.map(t=>t.name);S.teams=names.map((n,i)=>Object.assign(newTeam(i),{name:n}));S.cur=0;save();toast('♻️ Skor direset');goHub();}
+function resetAll(){clearTimers();S=defState();try{localStorage.removeItem(KEY);}catch(e){}renderIntro();}
+function switchTeam(i){const go=()=>{clearTimers();S.cur=i;RUN=null;save();toast('Sekarang bermain: '+team().name);goHub();};if(i===S.cur&&screen==='hub')return;if(RUN&&screen==='level')askConfirm('Mengganti tim akan menghentikan level yang sedang berjalan.',go);else go();}
+
+/* ===== ALUR LEVEL ===== */
+function startLevel(n){const r=lockReason(n);if(r){toast(r);return;}clearTimers();
+ const tg=S.mode.turn?S.teams:[team()];tg.forEach(t=>{t.scores[n-1]=0;t.avail[n-1]=0;t.done[n-1]=false;t.hints[n-1]=0;});save();
+ RUN={level:n,bonus:0,pen:0,frac:0,done:0};const ov=$('#overlay'),L=LEVELS[n-1];let fired=false;
+ ov.innerHTML='<div class="lvintro"><div class="big">LEVEL '+n+'</div><h2>'+L.icon+' '+L.name+'</h2><p>'+L.mission+'</p></div>';ov.classList.add('on');
+ const go=()=>{if(fired)return;fired=true;ov.classList.remove('on');setScreen('level');[renderL1,renderL2,renderL3,renderL4,renderL5][n-1]();bindCommon();updateHud();};
+ ov.onclick=go;setTimeout(go,1000);}
+function grant(t,k,newB){if(!t.badges.includes(k)){t.badges.push(k);newB.push(BADGES[k][0]+' '+BADGES[k][1]);}}
+function completeLevel(n,ok=true){clearTimers();const L=LEVELS[n-1],tg=S.mode.turn?S.teams:[team()],newB=[];
+ tg.forEach(t=>{t.done[n-1]=true;const nb=[];if(S.mode.turn&&t.avail[n-1]===0)return;
+  if(n===1)grant(t,'explorer',nb);if(n===2)grant(t,'detective',nb);if(n===3&&ok)grant(t,'puzzler',nb);if(n===4)grant(t,'mission',nb);
+  if(t.scores[n-1]===L.max)grant(t,'perfect',nb);if(t.hints[n-1]===0&&t.scores[n-1]>0)grant(t,'nohint',nb);
+  if(S.mode.bonus&&(RUN.bonus||0)>=L.max*.08&&t===team())grant(t,'fast',nb);
+  if(n===5&&t.done.every(Boolean)&&pctOf(t)>=MASTER_PCT)grant(t,'master',nb);if(t===team())newB.push(...nb);});
+ save();sfx.win();confetti(n===5?260:150);renderSummary(n,newB);}
+function renderSummary(n,newB){setScreen('summary');const L=LEVELS[n-1],t=team(),nx=n<5?lockReason(n+1):'x';
+ app.innerHTML='<section class="screen"><div class="panel" style="max-width:820px;margin:1rem auto"><h2>✅ Level '+n+' selesai: '+L.name+'</h2><p style="font-size:1.4rem"><b>'+esc(t.name)+'</b> memperoleh <b style="color:var(--gold)">'+t.scores[n-1]+' / '+L.max+'</b> poin di level ini. Total: <b>'+totalScore(t)+'</b></p>'+(newB.length?'<p>🏅 Lencana baru: '+newB.join(', ')+'</p>':'')+(n===5&&t.badges.includes('master')?'<div class="fin-banner"><h2>👑 THE LAYER MASTER 👑</h2><p>Selamat! Ketepatan '+pctOf(t)+'% (minimal '+MASTER_PCT+'%).</p></div>':'')+'<h3>📚 Ringkasan Materi</h3><ul>'+L.sum.map(s=>'<li>'+s+'</li>').join('')+'</ul><div class="row"><button class="btn sec" id="sMap">🗺️ Peta</button><button class="btn sec" id="sAg">↻ Main ulang level</button>'+(n<5?'<button class="btn" id="sNx">Lanjut ke Level '+(n+1)+' ▶</button>':'<button class="btn gold" id="sRep">📊 Lihat Rapor Akhir ▶</button>')+'</div></div></section>';
+ $('#sMap').onclick=goHub;$('#sAg').onclick=()=>startLevel(n);
+ if(n<5){const b=$('#sNx');if(nx&&nx!=='x'){b.disabled=true;b.title=nx;}b.onclick=()=>startLevel(n+1);}else $('#sRep').onclick=renderFinal;}
+
+/* ===== PAPAN PERINGKAT ===== */
+function showBoard(){const arr=S.teams.map((t,i)=>({t,i})).sort((a,b)=>totalScore(b.t)-totalScore(a.t)||a.t.time-b.t.time);const med=['🥇','🥈','🥉','4','5','6'];
+ const m=openModal('<h3>🏆 Papan Peringkat</h3>'+arr.map((x,r)=>'<div class="lbrow '+(x.i===S.cur?'cur':'')+'" data-t="'+x.i+'"><b>'+med[r]+'</b><div><b>'+esc(x.t.name)+'</b><div class="bar"><i style="width:'+totalScore(x.t)/10+'%"></i></div><small>Level selesai '+x.t.done.filter(Boolean).length+'/5 · 🏅 '+x.t.badges.length+' · ⏱ '+fmtTime(x.t.time)+' · '+pctOf(x.t)+'%</small></div><b style="text-align:right;font-size:1.2rem">'+totalScore(x.t)+'</b></div>').join('')+'<p class="note">Ketuk sebuah tim untuk menjadikannya tim aktif.</p>');
+ $$('.lbrow',m).forEach(r=>r.onclick=()=>{m.remove();switchTeam(+r.dataset.t);});}
+
+/* ===== PANEL GURU ===== */
+function guideHTML(){return'<details open><summary>Persiapan</summary><p>Buka file ini di Chrome/Edge/Firefox (tanpa internet). Hubungkan ke proyektor, klik MULAI PETUALANGAN, beri nama 6 tim, lalu aktifkan mode yang diperlukan.</p></details><details><summary>Mode bermain</summary><p><b>Proyektor</b>: tampilan lebih besar. <b>Presentasi</b>: guru mengoperasikan, ada timer diskusi 30/60 dtk dan tombol tim berikutnya. <b>Bergantian</b>: giliran tim berganti otomatis setiap tugas selesai; skor tiap tim sesuai tugas yang dijawabnya. Tanpa mode bergantian, satu tim memainkan satu level penuh lalu guru mengganti tim (header → nama tim).</p></details><details><summary>Saran alur 20–30 menit</summary><p>Pembukaan 3 mnt · L1 4 · L2 5 · L3 3 · L4 6 · L5 5 · Rapor & refleksi 3 mnt. Untuk 36 siswa, gunakan mode presentasi + bergantian: tiap tim berdiskusi, juru bicara menjawab.</p></details><details><summary>Skor</summary><p>L1 100 · L2 200 · L3 200 · L4 200 · L5 300 = 1.000. Setiap tugas: 80% poin dasar + 20% bonus kecepatan; percobaan ke-2/3 bernilai lebih rendah; petunjuk tambahan mengurangi poin. Bonus kecepatan bisa dimatikan. Gelar THE LAYER MASTER: ketepatan ≥ '+MASTER_PCT+'% setelah menyelesaikan kelima level.</p></details><details><summary>Kontrol guru</summary><p>Kunci/buka level, ganti tim aktif, ubah nama, reset skor, salin rekap. Progres tersimpan otomatis di peramban (localStorage) pada komputer yang sama. Drag-and-drop memakai mouse/sentuhan; alternatifnya ketuk kartu lalu ketuk tujuan.</p></details><details><summary>Catatan ilmiah</summary><p>'+NOTE+' Balon cuaca umumnya hanya mencapai stratosfer; aurora terutama di termosfer/ionosfer; satelit mengorbit pada berbagai ketinggian.</p></details>';}
+function showGuide(){openModal('<h3>🎓 Panduan Guru</h3>'+guideHTML());}
+function showTeacher(){const m=openModal('<h3>🎓 Panel Guru</h3><div id="tp"></div>');
+ const draw=()=>{const c=$('#tp',m);c.innerHTML='<details open><summary>Tim aktif</summary><div class="tbtns">'+S.teams.map((t,i)=>'<button class="btn '+(i===S.cur?'gold':'sec')+'" data-st="'+i+'">'+esc(t.name)+' ('+totalScore(t)+')</button>').join('')+'</div></details>'
+  +'<details><summary>Nama tim</summary>'+S.teams.map((t,i)=>'<div class="row"><b style="min-width:3.5rem">Tim '+(i+1)+'</b><input type="text" data-nm="'+i+'" maxlength="20" value="'+esc(t.name)+'" style="flex:1"></div>').join('')+'</details>'
+  +'<details open><summary>Level</summary><div class="tbtns">'+LEVELS.map(L=>'<button class="btn '+(S.locks[L.n-1]?'warn':'good')+'" data-lk="'+L.n+'">L'+L.n+' '+(S.locks[L.n-1]?'🔒 Terkunci':'🔓 Terbuka')+'</button>').join('')+'</div><label><input type="checkbox" id="cSeq" '+(S.seq?'checked':'')+'> Wajib berurutan (selesaikan level sebelumnya)</label></details>'
+  +'<details open><summary>Mode</summary><label><input type="checkbox" id="cProj" '+(S.mode.proj?'checked':'')+'> 📽️ Proyektor</label><br><label><input type="checkbox" id="cPres" '+(S.mode.present?'checked':'')+'> 🎤 Presentasi guru</label><br><label><input type="checkbox" id="cTurn" '+(S.mode.turn?'checked':'')+'> 🔁 Bergantian</label><br><label><input type="checkbox" id="cBon" '+(S.mode.bonus?'checked':'')+'> ⚡ Bonus kecepatan</label></details>'
+  +'<details><summary>Tindakan</summary><div class="tbtns"><button class="btn sec" id="aRt">Reset skor tim aktif</button><button class="btn sec" id="aRa">Reset skor semua</button><button class="btn sec" id="aCp">📋 Salin rekap</button><button class="btn warn" id="aRe">Mulai ulang permainan</button></div></details><details><summary>Panduan guru</summary>'+guideHTML()+'</details>'+(storageOK?'':'<p class="note">⚠ Penyimpanan peramban tidak tersedia; progres hanya tersimpan selama halaman terbuka.</p>');
+  $$('[data-st]',c).forEach(b=>b.onclick=()=>{m.remove();switchTeam(+b.dataset.st);});
+  $$('[data-nm]',c).forEach(i=>i.oninput=()=>{S.teams[+i.dataset.nm].name=i.value.trim()||('Tim '+(+i.dataset.nm+1));save();updateHud();});
+  $$('[data-lk]',c).forEach(b=>b.onclick=()=>{S.locks[b.dataset.lk-1]=!S.locks[b.dataset.lk-1];save();draw();if(screen==='hub')renderHub();});
+  $('#cSeq',c).onchange=e=>{S.seq=e.target.checked;save();if(screen==='hub')renderHub();};
+  const mode=(id,k)=>$('#'+id,c).onchange=e=>{S.mode[k]=e.target.checked;save();document.documentElement.classList.toggle('proj',!!S.mode.proj);updateHud();};mode('cProj','proj');mode('cPres','present');mode('cTurn','turn');mode('cBon','bonus');
+  $('#aRt',c).onclick=()=>askConfirm('Reset skor '+esc(team().name)+'?',()=>{const t=team(),n=t.name;S.teams[S.cur]=Object.assign(newTeam(S.cur),{name:n});save();m.remove();goHub();});
+  $('#aRa',c).onclick=()=>askConfirm('Reset skor semua tim?',()=>{m.remove();resetScores();});
+  $('#aRe',c).onclick=()=>askConfirm('Mulai ulang seluruh permainan?',()=>{m.remove();resetAll();});
+  $('#aCp',c).onclick=()=>{const txt=S.teams.map((t,i)=>({t,i})).sort((a,b)=>totalScore(b.t)-totalScore(a.t)).map((x,r)=>(r+1)+'. '+x.t.name+' — '+totalScore(x.t)+' poin ('+pctOf(x.t)+'%), level selesai '+x.t.done.filter(Boolean).length+'/5, waktu '+fmtTime(x.t.time)).join('\n');
+   const ok=()=>toast('📋 Rekap disalin');try{navigator.clipboard.writeText(txt).then(ok,()=>prompt('Salin rekap:',txt));}catch(e){prompt('Salin rekap:',txt);}};};
+ draw();}
+
+/* ===== RAPOR AKHIR, SERTIFIKAT, REFLEKSI ===== */
+const REFL=['Mengapa lapisan ozon di stratosfer penting bagi makhluk hidup?','Mengapa sebagian besar peristiwa cuaca (awan, hujan, angin) terjadi di troposfer?','Apa yang mungkin terjadi pada kehidupan di Bumi jika atmosfer tidak ada?'];
+const REFLKEY=['Ozon menyerap sebagian besar UV berbahaya sehingga mengurangi kerusakan kulit, mata, dan DNA.','Troposfer berisi hampir seluruh uap air dan paling padat; pemanasan dari permukaan memicu penguapan, pembentukan awan, dan angin.','Tidak ada perlindungan dari UV dan meteor, suhu ekstrem siang-malam, tidak ada oksigen untuk bernapas, dan tidak ada siklus cuaca.'];
+function renderFinal(){setScreen('final');const t=team(),dn=t.done.filter(Boolean).length,all=dn===5,master=t.badges.includes('master');
+ const weak=Object.entries(t.weak).sort((a,b)=>b[1]-a[1]).slice(0,6),lv=LEVELS.filter(L=>t.avail[L.n-1]>0&&t.scores[L.n-1]/t.avail[L.n-1]<.7);
+ app.innerHTML='<section class="screen"><div class="fin-banner">'+(master?'<h2>👑 THE LAYER MASTER</h2><p>Kamu menguasai lima lapisan atmosfer!</p>':all?'<h2>🕵️ Detektif Atmosfer</h2><p>Misi selesai! Capai ketepatan ≥ '+MASTER_PCT+'% untuk gelar THE LAYER MASTER — coba main ulang level yang lemah.</p>':'<h2>🕵️ Rapor Sementara</h2><p>Selesaikan kelima level untuk membuka sertifikat.</p>')+'</div>'
+ +'<div class="two"><div class="panel"><h3>📊 Hasil '+esc(t.name)+'</h3><p style="font-size:1.3rem">Nilai total: <b style="color:var(--gold)">'+totalScore(t)+' / 1000</b><br>Persentase keberhasilan: <b>'+pctOf(t)+'%</b><br>Level selesai: <b>'+dn+'/5</b> · Waktu: '+fmtTime(t.time)+'</p>'+LEVELS.map(L=>'<div class="sbrow" style="grid-template-columns:8rem 1fr 4.5rem;cursor:default"><span>L'+L.n+' '+L.icon+'</span><div class="bar"><i style="width:'+t.scores[L.n-1]/L.max*100+'%"></i></div><span>'+t.scores[L.n-1]+'/'+L.max+'</span></div>').join('')+'<div class="badges" style="margin-top:.6rem">'+t.badges.map(k=>'<span class="bdg">'+BADGES[k][0]+' '+BADGES[k][1]+'</span>').join('')+'</div></div>'
+ +'<div class="panel"><h3>📚 Materi yang perlu dipelajari kembali</h3>'+(weak.length||lv.length?'<ul>'+weak.map(w=>'<li>'+esc(w[0])+' <small>('+w[1]+' kesalahan)</small></li>').join('')+lv.map(L=>'<li>Ulangi Level '+L.n+': '+L.mission+'</li>').join('')+'</ul>':'<p>🎉 Tidak ada — pemahamanmu sangat baik!</p>')+'<div class="row"><button class="btn gold" id="fCert" '+(all?'':'disabled')+'>🎓 Sertifikat</button><button class="btn sec" id="fLb">🏆 Peringkat</button><button class="btn sec" id="fMap">🗺️ Peta</button></div></div></div>'
+ +'<div class="panel" style="margin-top:1rem"><h3>💭 Refleksi Akhir</h3>'+REFL.map((q,i)=>'<p><b>'+(i+1)+'. '+q+'</b></p><textarea class="fld" rows="2" data-r="'+i+'" placeholder="Tulis jawaban timmu...">'+esc(t.refl[i])+'</textarea>').join('')+'<div class="row"><button class="btn" id="fSave">💾 Simpan refleksi</button></div><div id="fKey"></div></div></section>';
+ $('#fMap').onclick=goHub;$('#fLb').onclick=showBoard;$('#fCert').onclick=showCert;
+ $('#fSave').onclick=()=>{$$('[data-r]').forEach(x=>t.refl[+x.dataset.r]=x.value.trim());t.reflSaved=true;save();toast('💾 Refleksi tersimpan');$('#fKey').innerHTML='<div class="fb ok"><h4>Poin diskusi untuk guru</h4><ul>'+REFLKEY.map(k=>'<li>'+k+'</li>').join('')+'</ul></div>';};}
+function showCert(){const t=team(),master=t.badges.includes('master');
+ const m=openModal('<div class="cert" id="cert"><small style="color:#7a5200">ATMOSPHERE ADVENTURE</small><h2>SERTIFIKAT</h2><p>Diberikan kepada tim detektif atmosfer</p><div class="tn">'+esc(t.name)+'</div><p>yang telah menyelesaikan seluruh misi Geografi Kelas X (Fase E) — Atmosfer</p><p><b>'+(master?'👑 Gelar: THE LAYER MASTER':'🕵️ Gelar: Detektif Atmosfer')+'</b></p><p>Skor <b>'+totalScore(t)+'/1000</b> · Ketepatan <b>'+pctOf(t)+'%</b></p><p>'+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+'</p><p style="margin-top:1.5rem">______________________<br><small style="color:#7a5200">Guru Geografi</small></p></div><div class="row"><button class="btn" id="cPr">🖨 Cetak / Simpan PDF</button><button class="btn sec" id="cCl">Tutup</button></div>');
+ $('#cPr',m).onclick=()=>window.print();$('#cCl',m).onclick=()=>m.remove();}
+/* ===== LEVEL 1: ATMOSPHERE EXPLORER ===== */
+const CENTER=[90,69,47,25,7]; // posisi tengah tiap lapisan (% dari atas) untuk penanda
+function renderL1(){RUN.seen=new Set();RUN.sel=-1;
+ app.innerHTML=levelShell(1,'<div class="grid2"><div>'+atmoHTML('click')+'</div><div><div class="panel info" id="info"></div><div class="evi" id="evi"></div><div class="row"><button class="btn sec" id="l1p">◀ Kembali</button><button class="btn" id="l1n">Lanjut ▶</button><button class="btn good" id="l1d" hidden>✔ Selesaikan Level 1</button></div></div></div>');
+ $$('.band').forEach(b=>b.onclick=()=>selL1(+b.dataset.i));
+ $('#l1p').onclick=()=>{if(RUN.sel>0)selL1(RUN.sel-1);else if(RUN.sel===0)selL1(-1);else goHub();};
+ $('#l1n').onclick=()=>{if(RUN.sel<4)selL1(RUN.sel+1);};
+ $('#l1d').onclick=()=>completeLevel(1);selL1(-1,true);}
+function selL1(i,silent){RUN.sel=i;const info=$('#info'),mk=$('#marker'),wrap=mk.parentElement;
+ mk.style.top=i<0?'calc(100% - 2.2rem)':'calc((100% - 46px) * '+CENTER[i]/100+' - 1rem)';
+ $$('.band').forEach(b=>b.classList.toggle('on',+b.dataset.i===i));
+ if(i<0){info.innerHTML='<h3>🔍 Mulai Penyelidikan</h3><p>Klik salah satu lapisan atmosfer atau tekan <b>Lanjut ▶</b> untuk naik dari permukaan Bumi. Temukan bukti di setiap lapisan (+20 poin per lapisan baru).</p><p class="note">'+NOTE+'</p>';}
+ else{const L=LAYERS[i];info.innerHTML='<h3><span class="pill" style="background:'+L.color+'">'+(i+1)+'</span>'+L.name+'</h3><p><b>Ketinggian:</b> '+L.range+'</p><p><b>Suhu:</b> '+L.trend+'</p><b>Karakteristik</b><ul>'+L.traits.map(x=>'<li>'+x+'</li>').join('')+'</ul><b>Fenomena</b><div class="tags">'+L.phenom.map(x=>'<span class="tag2">'+x+'</span>').join('')+'</div><div class="fact">💡 <b>Tahukah kamu?</b> '+L.fact+'</div><p class="note">'+NOTE+'</p>';
+  if(!RUN.seen.has(i)){RUN.seen.add(i);award(1,20,20,$('.band[data-i="'+i+'"]'));sfx.ok();$('.band[data-i="'+i+'"]').classList.add('seen');setProgress(RUN.seen.size/5);if(!silent)afterItem();}}
+ $('#evi').innerHTML='<b style="align-self:center">Bukti:</b>'+LAYERS.map(L=>'<span class="'+(RUN.seen.has(L.id)?'f':'')+'" title="'+L.name+'">'+(RUN.seen.has(L.id)?L.icons[0]:'🔎')+'</span>').join('')+'<small style="align-self:center">'+RUN.seen.size+'/5</small>';
+ $('#l1n').disabled=i>=4;$('#l1d').hidden=RUN.seen.size<5;}
+
+/* ===== LEVEL 2: WEATHER DETECTIVE ===== */
+function renderL2(){RUN.placed={};RUN.att={};RUN.hp={};RUN.sel=null;RUN.lastT=Date.now();
+ app.innerHTML=levelShell(2,'<div class="grid2 rev"><div>'+atmoHTML('drop')+'</div><div class="panel"><h3>🗂️ Kartu Bukti</h3><p>Seret kartu ke lapisan atmosfer yang tepat. <small>(Di HP/tablet: ketuk kartu, lalu ketuk lapisan.)</small></p><div class="tray" id="tray"></div><div id="fb" class="fb">Pilih satu kartu untuk memulai kasus!</div><div class="row"><button class="btn sec" id="l2h" disabled>💡 Petunjuk tambahan (−5)</button><button class="btn good" id="l2d" hidden>✔ Selesaikan Level 2</button></div></div></div>');
+ drawTray();$$('.band').forEach(b=>b.onclick=()=>{if(RUN.sel)tryPlace(RUN.sel,+b.dataset.i,b);});
+ $('#l2h').onclick=()=>{const c=CARDS.find(x=>x.id===RUN.lastCard);if(!c||RUN.hp[c.id])return;RUN.hp[c.id]=1;useHint(5);feedback('bad','💡 Petunjuk tambahan',c.hint2);$('#l2h').disabled=true;};
+ $('#l2d').onclick=()=>completeLevel(2);}
+function drawTray(){const tr=$('#tray');tr.innerHTML='';CARDS.filter(c=>!RUN.placed[c.id]).forEach(c=>{const d=document.createElement('div');d.className='card';d.dataset.id=c.id;d.innerHTML='<div class="e">'+c.emoji+'</div><b>'+c.title+'</b><small>'+c.desc+'</small>';
+  enableDrag(d,{targetSel:'.band[data-drop]',onDrop:t=>tryPlace(c.id,+t.dataset.i,t),onTap:()=>{RUN.sel=RUN.sel===c.id?null:c.id;RUN.lastCard=c.id;$$('.card').forEach(x=>x.classList.toggle('sel',x.dataset.id===RUN.sel));$('#l2h').disabled=!!RUN.hp[c.id]||!RUN.att[c.id];}});tr.appendChild(d);});}
+function tryPlace(id,li,zone){const c=CARDS.find(x=>x.id===id);if(RUN.placed[id])return;RUN.lastCard=id;RUN.att[id]=(RUN.att[id]||0)+1;RUN.sel=null;
+ if(li===c.layer){const secs=(Date.now()-RUN.lastT)/1000;RUN.lastT=Date.now();const r=itemScore(25,RUN.att[id],secs,30,RUN.hp[id]?5:0);award(2,25,r.got,zone,r.bonus);sfx.ok();RUN.placed[id]=1;RUN.done++;setProgress(RUN.done/8);
+  const sl=$('.bslot',zone);const ch=document.createElement('span');ch.className='chp';ch.textContent=c.emoji;sl.appendChild(ch);drawTray();
+  feedback('ok','✅ Tepat sekali, Detektif!',c.why+'<br><b>+'+r.got+' poin</b>'+(r.bonus?' (termasuk bonus cepat ⚡'+r.bonus+')':'')+(S.mode.turn?'<br>Giliran berikutnya: '+esc(S.teams[(S.cur+1)%6].name):''));$('#l2h').disabled=true;
+  if(RUN.done===8){$('#l2d').hidden=false;confetti(80);feedback('ok','🎉 Semua kasus terpecahkan!','Klik “Selesaikan Level 2” untuk melihat ringkasan.');}afterItem();}
+ else{sfx.bad();miss('Fenomena di '+LAYERS[c.layer].name);zone.classList.remove('shake');void zone.offsetWidth;zone.classList.add('shake');drawTray();feedback('bad','🤔 Belum tepat — jangan menyerah!','<b>Petunjuk:</b> '+c.hint+'<br><small>Kartu kembali ke tray. Coba lagi (poin sedikit berkurang).</small>');$('#l2h').disabled=!!RUN.hp[id];}}
+
+/* ===== LEVEL 3: ATMOSPHERE PUZZLE ===== */
+const L3TIME=90;
+function renderL3(){RUN.slots=[null,null,null,null,null];RUN.checks=0;RUN.sel=null;RUN.tl=L3TIME;RUN.over=false;
+ let ord;do{ord=shuffle([0,1,2,3,4]);}while(ord.every((v,i)=>v===i));RUN.tray=ord;
+ app.innerHTML=levelShell(3,'<div class="grid2 rev"><div><p class="cap">🌌 RUANG ANGKASA (atas)</p><div class="slots" id="slots"></div><p class="cap">🌍 PERMUKAAN BUMI (bawah)</p></div><div class="panel"><h3>🧩 Susun dari permukaan Bumi ke ruang angkasa</h3><div class="timer"><i id="tbar" style="width:100%"></i></div><p>⏳ Sisa waktu: <b id="tleft">'+L3TIME+'</b> dtk</p><p><small>Seret kartu ke slot (ketuk kartu lalu ketuk slot di HP). Slot 1 = paling dekat Bumi.</small></p><div class="tray dg0" id="tray3" data-tray="1"></div><div id="fb" class="fb">Letakkan kelima lapisan pada slot yang benar.</div><div class="row"><button class="btn" id="l3c">✔ Periksa Susunan</button><button class="btn sec" id="l3r">↺ Reset susunan</button><button class="btn sec" id="l3h">💡 Petunjuk (−15)</button><button class="btn good" id="l3d" hidden>Lanjut ▶</button><button class="btn sec" id="l3a" hidden>↻ Coba lagi</button></div></div></div>');
+ draw3();
+ $('#l3c').onclick=check3;$('#l3r').onclick=()=>{if(RUN.over)return;RUN.slots=[null,null,null,null,null];RUN.tray=shuffle([0,1,2,3,4]);RUN.sel=null;draw3();};
+ $('#l3h').onclick=()=>{if(RUN.over)return;const k=[0,1,2,3,4].find(i=>RUN.slots[i]!==i);if(k===undefined)return;useHint(15);feedback('bad','💡 Petunjuk (−15)','Slot '+(k+1)+' diisi oleh '+LAYERS[k].clue+'.');};
+ $('#l3d').onclick=()=>completeLevel(3,RUN.solved);$('#l3a').onclick=()=>startLevel(3);
+ every(()=>{if(RUN.over)return;RUN.tl--;$('#tleft').textContent=RUN.tl;$('#tbar').style.width=RUN.tl/L3TIME*100+'%';if(RUN.tl<=0)timeout3();},1000);}
+function draw3(){const sl=$('#slots');sl.innerHTML='';
+ for(let k=4;k>=0;k--){const s=document.createElement('div');s.className='slot';s.dataset.slot=k;s.innerHTML='<span class="n">Slot '+(k+1)+'<br>'+(k===0?'(dekat Bumi)':k===4?'(paling luar)':'')+'</span>';if(RUN.slots[k]!==null)s.appendChild(mkTile(RUN.slots[k]));
+  s.onclick=e=>{if(RUN.sel!==null&&!e.target.closest('.tile'))place3(RUN.sel,k);};sl.appendChild(s);}
+ const tr=$('#tray3');tr.innerHTML='';RUN.tray.forEach(id=>tr.appendChild(mkTile(id)));
+ tr.onclick=e=>{if(RUN.sel!==null&&!e.target.closest('.tile')){place3(RUN.sel,-1);}};}
+function mkTile(id){const L=LAYERS[id],t=document.createElement('div');t.className='tile'+(RUN.sel===id?' sel':'');t.dataset.id=id;t.style.background=L.color;t.textContent=L.name;
+ enableDrag(t,{targetSel:'.slot,#tray3',onDrop:tg=>place3(id,tg.dataset.slot!==undefined?+tg.dataset.slot:-1),onTap:()=>{if(RUN.over)return;RUN.sel=RUN.sel===id?null:id;draw3();}});return t;}
+function place3(id,k){if(RUN.over)return;const from=RUN.slots.indexOf(id);RUN.tray=RUN.tray.filter(x=>x!==id);if(from>=0)RUN.slots[from]=null;
+ if(k>=0){const old=RUN.slots[k];if(old!==null){if(from>=0)RUN.slots[from]=old;else RUN.tray.push(old);}RUN.slots[k]=id;}else RUN.tray.push(id);RUN.sel=null;sfx.click();draw3();}
+function check3(){if(RUN.over)return;if(RUN.slots.some(v=>v===null)){toast('Isi kelima slot dulu!');return;}RUN.checks++;let ok=0;
+ $$('.slot').forEach(s=>{const k=+s.dataset.slot,g=RUN.slots[k]===k;s.classList.toggle('ok',g);s.classList.toggle('bad',!g);if(g)ok++;});
+ if(ok===5){RUN.over=true;RUN.solved=true;const f=[1,.7,.45][Math.min(RUN.checks,3)-1],sp=S.mode.bonus?RUN.tl/L3TIME:1;const got=clamp(Math.round(200*(.8+.2*sp)*f)-(RUN.pen||0),0,200),bonus=S.mode.bonus?Math.round(200*.2*sp*f):0;
+  award(3,200,got,$('#slots'),Math.min(bonus,got));sfx.win();confetti(160);setProgress(1);feedback('ok','🎉 Susunan benar!','Troposfer → Stratosfer → Mesosfer → Termosfer → Eksosfer.<br><b>+'+got+' poin</b>');$('#l3d').hidden=false;$('#l3c').disabled=true;afterItem();}
+ else{sfx.bad();miss('Urutan lapisan atmosfer');feedback('bad','🤔 '+ok+' dari 5 slot sudah benar','Slot merah masih salah. Ingat: mulai dari lapisan tempat cuaca terjadi, naik sampai lapisan terluar. Perbaiki lalu periksa lagi!');}}
+function timeout3(){RUN.over=true;sfx.bad();let ok=0;RUN.slots.forEach((v,k)=>{if(v===k)ok++;});award(3,200,ok*20,$('#slots'));setProgress(1);miss('Urutan lapisan atmosfer');
+ feedback('bad','⏰ Waktu habis!','Slot yang benar: '+ok+'/5 (+'+ok*20+' poin). Urutan yang benar: <b>Troposfer → Stratosfer → Mesosfer → Termosfer → Eksosfer</b>. Coba lagi atau lanjut.');$('#l3d').hidden=false;$('#l3a').hidden=false;$('#l3c').disabled=true;afterItem();}
+/* ===== LEVEL 4: THE MYSTERY MISSION (3 skenario simulasi, 10 keputusan) ===== */
+const BND=[0,12,50,85,600,1000],BPC=[0,20,42,64,86,100];
+function altPct(km){km=clamp(km,0,1000);for(let i=1;i<BND.length;i++)if(km<=BND[i])return BPC[i-1]+(km-BND[i-1])/(BND[i]-BND[i-1])*(BPC[i]-BPC[i-1]);return 100;}
+const O=(t,ok,res)=>({t,ok,res});
+const SCEN=[
+{name:'1. Balon Cuaca',emoji:'🎈',start:[0,50],summary:'Balon cuaca mengukur troposfer dan stratosfer, lalu pecah di sekitar 30–35 km. Balon cuaca umumnya hanya mencapai stratosfer, bukan seluruh lapisan atmosfer.',steps:[
+ {alt:3,x:50,ms:1500,topic:'Troposfer',story:'🎈 Balon cuaca dilepas dari stasiun. Di ±3 km ia menembus awan tebal dan hujan rintik; sensor mencatat kelembapan sangat tinggi.',q:'Mengapa awan dan hujan banyak terbentuk di lapisan tempat balon berada?',hint:'Lapisan mana yang paling dekat Bumi dan paling banyak mengandung uap air?',opts:[O('Karena lapisan ini mengandung hampir seluruh uap air atmosfer',1,'Betul! Troposfer menyimpan hampir seluruh uap air, sehingga awan dan hujan terbentuk di sini.'),O('Karena ozon di lapisan ini memanaskan udara',0,'Ozon terkonsentrasi di stratosfer, bukan di sini. Sensor balon justru mencatat uap air melimpah.'),O('Karena ionosfer memantulkan awan ke bawah',0,'Ionosfer berada jauh di atas balon dan tidak berkaitan dengan pembentukan awan.')]},
+ {alt:15,x:52,ms:1500,topic:'Batas troposfer',story:'Pada ±15 km suhu sangat dingin dan awan menipis. Balon melewati batas antara troposfer dan stratosfer. Tim di khatulistiwa dan tim di kutub mencatat tinggi batas yang berbeda.',q:'Pernyataan mana yang benar tentang tebal troposfer?',hint:'Udara di daerah panas memuai dan naik lebih tinggi.',opts:[O('Lebih tebal di daerah tropis (±18 km) daripada di kutub (±8 km)',1,'Tepat! Pemanasan kuat di tropis membuat troposfer lebih tebal.'),O('Sama tebal di seluruh dunia, yaitu 50 km',0,'Tebal troposfer bervariasi dan jauh lebih tipis dari 50 km.'),O('Lebih tebal di kutub daripada di tropis',0,'Sebaliknya: kutub lebih dingin sehingga troposfernya lebih tipis (±8 km).')]},
+ {alt:28,x:48,ms:1500,topic:'Stratosfer',story:'Pada ±28 km langit tampak gelap kebiruan dan suhu mulai naik lagi. Sensor UV menunjukkan sinar ultraviolet sudah banyak terserap.',q:'Zat apa di lapisan ini yang menyerap sebagian besar sinar ultraviolet Matahari?',hint:'Rumus kimianya O₃.',opts:[O('Gas ozon (lapisan ozon)',1,'Benar! Ozon di stratosfer menyerap sebagian besar UV dan menghangatkan lapisan ini.'),O('Uap air',0,'Uap air banyak di troposfer; di stratosfer sangat sedikit.'),O('Debu meteor',0,'Debu meteor jumlahnya kecil dan bukan penyerap UV utama.')]},
+ {alt:33,x:50,ms:1500,topic:'Balon cuaca',bad:'💥',story:'Tekanan udara sangat kecil sehingga balon mengembang makin besar. Pada ±30–35 km ia akan pecah. Tim harus memutuskan tindakan.',q:'Keputusan tim: sampai lapisan mana balon cuaca umumnya dapat naik?',hint:'Balon karet ada batas mengembangnya; ia tidak bisa mencapai lapisan yang lebih tinggi dari ±35 km.',opts:[O('Catat data; balon umumnya hanya mencapai stratosfer (±30–35 km) lalu pecah',1,'Tepat! Balon cuaca umumnya hanya sampai stratosfer, bukan seluruh lapisan atmosfer.'),O('Tambah gas agar balon naik sampai mesosfer (±70 km)',0,'💥 Balon pecah lebih dulu: makin tinggi, tekanan makin kecil dan balon mengembang berlebihan.'),O('Arahkan balon ke termosfer untuk memotret aurora',0,'💥 Balon cuaca tidak sanggup mencapai termosfer (>85 km).')]}]},
+{name:'2. Meteor',emoji:'☄️',start:[1000,90],summary:'Meteoroid memijar dan sebagian besar terbakar di mesosfer akibat gesekan dan pemampatan udara; atmosfer melindungi Bumi. Sisa yang mencapai tanah disebut meteorit.',steps:[
+ {alt:700,x:85,ms:1500,topic:'Eksosfer',story:'☄️ Sebuah meteoroid melesat puluhan km/detik dan mulai memasuki atmosfer di lapisan terluar.',q:'Di lapisan terluar ini meteoroid belum tampak membara. Mengapa?',hint:'Gesekan butuh banyak molekul udara.',opts:[O('Udara di sini sangat jarang sehingga gesekan hampir tidak ada',1,'Benar! Di eksosfer udara sangat jarang.'),O('Lapisan ozon langsung memadamkan meteor',0,'Ozon ada di stratosfer, jauh di bawah.'),O('Karena meteoroid belum bergerak',0,'Meteoroid bergerak sangat cepat; masalahnya udara terlalu jarang.')]},
+ {alt:70,x:60,ms:1600,fx:'burn',topic:'Mesosfer',story:'Meteoroid menembus udara yang makin rapat. Gesekan dan pemampatan udara memanaskannya hingga memijar — bintang jatuh!',q:'Di lapisan manakah sebagian besar meteor umumnya terbakar?',hint:'Lapisan terdingin, di atas stratosfer.',opts:[O('Mesosfer (±50–85 km)',1,'Tepat! Sebagian besar meteor terbakar di mesosfer.'),O('Stratosfer (±12–50 km)',0,'Umumnya meteor sudah habis terbakar sebelum mencapai stratosfer.'),O('Eksosfer (>500 km)',0,'Udara eksosfer terlalu jarang untuk membakar meteor.')]},
+ {alt:20,x:42,ms:1500,emoji:'🪨',topic:'Peran atmosfer',story:'Hampir semua meteor sudah habis. Batu yang sangat besar kadang lolos dan mencapai tanah sebagai meteorit.',q:'Apa peran atmosfer dalam kejadian ini?',hint:'Pikirkan apa yang terjadi pada sebagian besar meteoroid sebelum mencapai tanah.',opts:[O('Gesekan udara membakar sebagian besar meteoroid sebelum mencapai permukaan',1,'Benar! Atmosfer adalah perisai alami Bumi.'),O('Atmosfer tidak berperan; semua meteor pasti jatuh ke tanah',0,'Sebagian besar meteor justru habis terbakar karena atmosfer.'),O('Atmosfer membuat meteor makin besar',0,'Meteor mengecil karena terbakar, bukan membesar.')]}]},
+{name:'3. Satelit & Aurora',emoji:'🛰️',start:[400,12],summary:'Satelit orbit rendah (seperti ISS ±400 km) berada di termosfer; aurora terjadi terutama di termosfer/ionosfer. Satelit mengorbit pada berbagai ketinggian, tidak semuanya di eksosfer.',steps:[
+ {alt:400,x:70,ms:1700,topic:'Termosfer',story:'🛰️ Stasiun Luar Angkasa dan banyak satelit pemantau Bumi mengorbit di ±400 km.',q:'Pada ketinggian ±400 km, satelit orbit rendah berada di lapisan…',hint:'Lebih tinggi dari mesosfer, tetapi belum di lapisan paling luar.',opts:[O('Termosfer',1,'Tepat! Orbit rendah seperti ISS berada di termosfer.'),O('Stratosfer',0,'Stratosfer hanya sampai ±50 km.'),O('Troposfer',0,'Troposfer hanya sampai ±18 km.')]},
+ {alt:150,x:25,ms:1500,fx:'aurora',topic:'Aurora',story:'Matahari melepaskan partikel bermuatan. Medan magnet Bumi mengarahkannya ke kutub dan udara berpendar hijau-ungu: AURORA ✨',q:'Aurora terutama terjadi di lapisan…',hint:'Lapisan ionosfer, jauh di atas tempat meteor terbakar.',opts:[O('Termosfer/ionosfer (umumnya ±100 km ke atas)',1,'Tepat! Aurora terjadi terutama di termosfer/ionosfer.'),O('Troposfer, bersama awan dan hujan',0,'Cuaca ada di troposfer, tetapi aurora jauh lebih tinggi.'),O('Stratosfer, dekat lapisan ozon',0,'Aurora terjadi jauh di atas stratosfer.')]},
+ {alt:1000,x:50,ms:1700,topic:'Orbit satelit',story:'Seorang siswa berkata, “Semua satelit berada di eksosfer.” Satelit orbit rendah ±400–2.000 km, sedangkan satelit geostasioner ±36.000 km.',q:'Pernyataan manakah yang paling tepat?',hint:'Perhatikan kata “semua”.',opts:[O('Satelit mengorbit pada berbagai ketinggian; banyak satelit orbit rendah ada di termosfer',1,'Benar! Tidak semua satelit di eksosfer.'),O('Semua satelit berada di eksosfer',0,'Terlalu umum: ISS ±400 km ada di termosfer.'),O('Semua satelit berada di stratosfer',0,'Stratosfer hanya sampai ±50 km; satelit tidak mengorbit di sana.')]}]}];
+function sceneHTML(){return'<div class="scene" id="scene"><div class="sky">'+[4,3,2,1,0].map(i=>'<div class="band" style="flex:'+LAYERS[i].span+';background:'+LAYERS[i].bg+';--lc:'+LAYERS[i].color+'"><span class="blabel"><b>'+LAYERS[i].name+'</b><small>'+LAYERS[i].short+'</small></span></div>').join('')+'</div><div class="ground">🌍 Permukaan Bumi</div><div class="aurora" id="aur" style="bottom:calc(34px + (100% - 34px) * '+altPct(100)/100+');height:calc((100% - 34px) * '+(altPct(350)-altPct(100))/100+')"></div><div class="obj" id="obj">🎈</div><div class="altl" id="altl">0 km</div></div>';}
+function renderL4(){RUN.sc=0;RUN.st=0;
+ app.innerHTML=levelShell(4,'<div class="grid2"><div>'+sceneHTML()+'</div><div class="panel"><div class="sctabs" id="sct"></div><div class="nar" id="nar"></div><div class="qbox" id="q"></div><div class="opts" id="opts"></div><div id="cons"></div><div class="row"><button class="btn sec" id="hb" hidden>💡 Petunjuk (−5)</button><button class="btn" id="nb" hidden>Lanjut ▶</button></div></div></div>');
+ $('#hb').onclick=()=>{const st=SCEN[RUN.sc].steps[RUN.st];if(RUN.hs)return;RUN.hs=1;useHint(5);$('#cons').innerHTML='<div class="fb bad"><b>💡 Petunjuk (−5):</b> '+st.hint+'</div>';$('#hb').hidden=true;};
+ $('#nb').onclick=nextStep;startScen(0);}
+function objSet(km,x,ms){const o=$('#obj');o.style.transition=ms?'bottom '+ms+'ms ease-in-out,left '+ms+'ms ease-in-out':'none';o.style.bottom='calc(34px + (100% - 34px) * '+altPct(km)/100+')';o.style.left=x+'%';}
+function altAnim(to,ms){const el=$('#altl');const from=+(el.dataset.v||0);el.dataset.v=to;const t0=Date.now();const iv=setInterval(()=>{const p=clamp((Date.now()-t0)/ms,0,1);el.textContent='±'+Math.round(from+(to-from)*p).toLocaleString('id-ID')+' km';if(p>=1)clearInterval(iv);},50);timers.push(iv);}
+function startScen(i){RUN.sc=i;RUN.st=0;const s=SCEN[i];$('#obj').textContent=s.emoji;$('#obj').classList.remove('burn');$('#aur').style.display='none';objSet(s.start[0],s.start[1],0);$('#altl').dataset.v=s.start[0];void $('#obj').offsetWidth;
+ $('#sct').innerHTML=SCEN.map((x,k)=>'<span class="'+(k===i?'on':k<i?'dn':'')+'">'+x.name+'</span>').join('');runStep();}
+function runStep(){const s=SCEN[RUN.sc],st=s.steps[RUN.st];RUN.att=0;RUN.pen=0;RUN.hs=0;$('#q').innerHTML='';$('#opts').innerHTML='';$('#cons').innerHTML='';$('#hb').hidden=true;$('#nb').hidden=true;
+ $('#nar').innerHTML='<p>'+st.story+'</p>';objSet(st.alt,st.x,st.ms);altAnim(st.alt,st.ms);
+ later(()=>{if(st.emoji)$('#obj').textContent=st.emoji;$('#obj').classList.toggle('burn',st.fx==='burn');$('#aur').style.display=st.fx==='aurora'?'block':'none';
+  $('#q').innerHTML='<h3>'+st.q+'</h3>';RUN.t0=Date.now();const od=$('#opts');shuffle(st.opts).forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o.t;b.onclick=()=>pick(st,o,b);od.appendChild(b);});$('#hb').hidden=false;},st.ms+150);}
+function pick(st,o,btn){RUN.att++;
+ if(o.ok){const r=itemScore(20,RUN.att,(Date.now()-RUN.t0)/1000,25,RUN.pen);award(4,20,r.got,btn,r.bonus);sfx.ok();RUN.done++;setProgress(RUN.done/10);$$('.opt').forEach(x=>x.disabled=true);btn.classList.add('ok');$('#hb').hidden=true;
+  $('#cons').innerHTML='<div class="fb ok"><h4>✅ Keputusan tepat! +'+r.got+' poin</h4>'+o.res+'</div>';const last=RUN.st===SCEN[RUN.sc].steps.length-1;
+  if(last)$('#cons').innerHTML+='<div class="fb"><h4>📋 Skenario selesai</h4>'+SCEN[RUN.sc].summary+'</div>';
+  $('#nb').hidden=false;$('#nb').textContent=!last?'Lanjut ▶':RUN.sc<2?'Skenario berikutnya ▶':'Selesaikan Level 4 ▶';afterItem();}
+ else{sfx.bad();miss(st.topic);btn.disabled=true;btn.classList.add('bad');$('#cons').innerHTML='<div class="fb bad"><h4>🤔 Konsekuensi keputusan itu…</h4>'+o.res+'<br><small>Coba pilihan lain (poin berkurang).</small></div>';
+  const ob=$('#obj'),old=ob.textContent;ob.classList.remove('shake');void ob.offsetWidth;ob.classList.add('shake');if(st.bad){ob.textContent=st.bad;later(()=>{ob.textContent=old;},1200);}}}
+function nextStep(){const s=SCEN[RUN.sc];if(RUN.st<s.steps.length-1){RUN.st++;runStep();}else if(RUN.sc<2)startScen(RUN.sc+1);else completeLevel(4);}
+
+/* ===== LEVEL 5: THE LAYER MASTER (5 tantangan, makin sulit) ===== */
+const TF=[['Hampir semua peristiwa cuaca (hujan, awan, angin) terjadi di troposfer.',1],['Semua satelit mengorbit di eksosfer.',0],['Aurora terutama terjadi di wilayah termosfer/ionosfer.',1],['Di stratosfer suhu cenderung naik seiring ketinggian karena ozon menyerap sinar UV.',1],['Balon cuaca umumnya mampu naik sampai mesosfer dan termosfer.',0]];
+const MC=[['Ozon di stratosfer menyerap sebagian besar sinar ultraviolet berbahaya.',1],['Gas rumah kaca alami menahan sebagian panas sehingga suhu Bumi tetap hangat.',1],['Gesekan dengan udara membakar sebagian besar meteor sebelum mencapai permukaan.',1],['Atmosfer menyediakan gas penting: oksigen untuk bernapas dan karbon dioksida untuk fotosintesis.',1],['Atmosfer adalah sumber cahaya dan panas Matahari.',0],['Atmosfer memantulkan semua sinar Matahari kembali ke angkasa.',0]];
+const OBJS=[{id:'0',html:'☁️ Awan rendah (hujan rintik)'},{id:'1',html:'✈️ Pesawat penumpang jelajah'},{id:'2',html:'🎈 Balon cuaca saat pecah'},{id:'3',html:'☄️ Meteor memijar'},{id:'4',html:'🛰️ Stasiun Luar Angkasa (ISS)'}];
+const MROWS=[['⛅','Angin kencang dan badai petir',0],['🛡️','Lapisan ozon penyerap UV',1],['🌠','Bintang jatuh (meteor terbakar)',2],['🌌','Aurora dan pemantulan gelombang radio (ionosfer)',3],['💨','Hidrogen & helium lepas ke ruang angkasa',4]];
+const shufNot=()=>{let o;do{o=shuffle(['0','1','2','3','4']);}while(o.every((v,i)=>v===String(i)));return o;};
+const CH=[
+{title:'Cocokkan Fenomena',diff:'Mudah',quick:45,topic:'Fenomena & lapisan',hint:'Cuaca ada di lapisan terbawah; gas yang lepas ke angkasa ada di lapisan paling luar.',
+ build(h){h.innerHTML=MROWS.map((r,i)=>'<div class="mrow"><span>'+r[0]+' '+r[1]+'</span><select aria-label="'+r[1]+'"><option value="">— pilih lapisan —</option>'+LAYERS.map(L=>'<option value="'+L.id+'">'+L.name+'</option>').join('')+'</select></div>').join('');
+  return{check(){const s=$$('select',h);if(s.some(x=>x.value===''))return null;let ok=0;$$('.mrow',h).forEach((r,i)=>{const g=+s[i].value===MROWS[i][2];r.classList.toggle('ok',g);r.classList.toggle('bad',!g);if(g)ok++;});return{ok,tot:5};},reveal(){$$('select',h).forEach((s,i)=>s.value=MROWS[i][2]);$$('.mrow',h).forEach(r=>{r.classList.add('ok');r.classList.remove('bad');});},msg:'Cuaca → troposfer; ozon → stratosfer; meteor → mesosfer; aurora/ionosfer → termosfer; gas ringan lepas → eksosfer.'};}},
+{title:'Urutkan Ketinggian Benda',diff:'Sedang',quick:60,topic:'Ketinggian fenomena',hint:'Urutkan dari yang paling rendah: awan, pesawat, balon, meteor, lalu satelit di orbit.',
+ build(h){h.innerHTML='<p class="cap">▲ PALING RENDAH (dekat permukaan Bumi)</p><div id="so"></div><p class="cap">▼ PALING TINGGI</p>';const so=buildSortable($('#so',h),OBJS,shufNot());
+  return{check(){let ok=0;so.mark((id,i)=>{const g=id===String(i);if(g)ok++;return g;});return{ok,tot:5};},reveal(){so.set(['0','1','2','3','4']);so.mark(()=>true);},msg:'Urutan: awan rendah → pesawat (±11 km) → balon cuaca (±30–35 km) → meteor (mesosfer) → ISS (±400 km, termosfer).'};}},
+{title:'Benar atau Salah?',diff:'Sedang',quick:60,topic:'Konsep lapisan atmosfer',hint:'Waspadai kata “semua” dan batas ketinggian balon cuaca.',
+ build(h){h.innerHTML=TF.map((t,i)=>'<div class="tfrow" data-i="'+i+'"><span style="flex:1">'+t[0]+'</span><span><button class="tfb" data-v="1">Benar</button> <button class="tfb" data-v="0">Salah</button></span></div>').join('');
+  $$('.tfrow',h).forEach(r=>$$('.tfb',r).forEach(b=>b.onclick=()=>{$$('.tfb',r).forEach(x=>x.classList.remove('on'));b.classList.add('on');r.classList.remove('ok','bad');}));
+  return{check(){const rs=$$('.tfrow',h);if(rs.some(r=>!$('.tfb.on',r)))return null;let ok=0;rs.forEach((r,i)=>{const g=+$('.tfb.on',r).dataset.v===TF[i][1];r.classList.toggle('ok',g);r.classList.toggle('bad',!g);if(g)ok++;});return{ok,tot:5};},reveal(){$$('.tfrow',h).forEach((r,i)=>{$$('.tfb',r).forEach(b=>b.classList.toggle('on',+b.dataset.v===TF[i][1]));r.classList.add('ok');r.classList.remove('bad');});},msg:'Pernyataan 2 dan 5 salah: satelit mengorbit pada berbagai ketinggian, dan balon cuaca umumnya hanya sampai stratosfer.'};}},
+{title:'Analisis: Peran Atmosfer',diff:'Sulit',quick:75,topic:'Peran atmosfer',hint:'Ada 4 pernyataan benar. Atmosfer bukan sumber cahaya Matahari dan tidak memantulkan semuanya.',
+ build(h){h.innerHTML='<p>Pilih <b>SEMUA</b> pernyataan yang benar tentang peran atmosfer bagi kehidupan (ada 4):</p>'+MC.map((m,i)=>'<label class="mc" data-i="'+i+'"><input type="checkbox"> <span>'+m[0]+'</span></label>').join('');
+  $$('.mc',h).forEach(l=>{$('input',l).onchange=()=>{l.classList.toggle('sel',$('input',l).checked);l.classList.remove('ok','bad');};});
+  return{check(){let hit=0,fp=0;$$('.mc',h).forEach((l,i)=>{const c=$('input',l).checked,g=MC[i][1]===1;if(c&&g)hit++;if(c&&!g)fp++;l.classList.toggle('ok',c&&g);l.classList.toggle('bad',c!==g);});return{ok:Math.max(0,hit-fp),tot:4};},reveal(){$$('.mc',h).forEach((l,i)=>{$('input',l).checked=MC[i][1]===1;l.classList.toggle('ok',MC[i][1]===1);l.classList.remove('bad');});},msg:'Peran atmosfer: menyerap UV, menahan panas, membakar meteor, dan menyediakan gas untuk makhluk hidup.'};}},
+{title:'FINAL: Urutkan & Cocokkan',diff:'Sangat sulit',quick:90,topic:'Urutan & karakteristik lapisan',hint:'Urutkan dari permukaan Bumi ke ruang angkasa, lalu cocokkan ciri: cuaca, ozon, meteor, aurora/ionosfer, lapisan terluar.',
+ build(h){h.innerHTML='<h4>A. Urutkan lapisan (dari permukaan Bumi ke ruang angkasa)</h4><div id="so5"></div><h4>B. Cocokkan karakteristik</h4><div id="mt"></div>';const so=buildSortable($('#so5',h),LAYERS.map(L=>({id:String(L.id),html:'<b>'+L.name+'</b>'})),shufNot());
+  const opts=shuffle(LAYERS.map(L=>L.char));$('#mt',h).innerHTML=shuffle(LAYERS).map(L=>'<div class="mrow" data-l="'+L.id+'"><b>'+L.name+'</b><select><option value="">— pilih ciri —</option>'+opts.map(o=>'<option>'+o+'</option>').join('')+'</select></div>').join('');
+  return{check(){const rs=$$('#mt .mrow',h);if(rs.some(r=>$('select',r).value===''))return null;let ok=0;so.mark((id,i)=>{const g=id===String(i);if(g)ok++;return g;});rs.forEach(r=>{const g=$('select',r).value===LAYERS[+r.dataset.l].char;r.classList.toggle('ok',g);r.classList.toggle('bad',!g);if(g)ok++;});return{ok,tot:10};},reveal(){so.set(['0','1','2','3','4']);so.mark(()=>true);$$('#mt .mrow',h).forEach(r=>{$('select',r).value=LAYERS[+r.dataset.l].char;r.classList.add('ok');r.classList.remove('bad');});},msg:'Urutan: Troposfer, Stratosfer, Mesosfer, Termosfer, Eksosfer — masing-masing dengan ciri khasnya.'};}}];
+function renderL5(){RUN.ch=0;renderCh();}
+function renderCh(){const c=CH[RUN.ch];RUN.att=0;RUN.pen=0;RUN.fin=false;
+ app.innerHTML=levelShell(5,'<div class="stp">'+CH.map((x,i)=>'<span class="'+(i===RUN.ch?'on':i<RUN.ch?'dn':'')+'">'+(i+1)+'. '+x.diff+'</span>').join('')+'</div><div class="panel" style="margin-top:.8rem"><h3>Tantangan '+(RUN.ch+1)+': '+c.title+' <small>('+c.diff+')</small></h3><div id="host"></div><div id="fb" class="fb">Kerjakan lalu tekan “Periksa Jawaban”.</div><div class="row"><button class="btn" id="chk">✔ Periksa Jawaban</button><button class="btn sec" id="hh">💡 Petunjuk (−6)</button><button class="btn good" id="nx" hidden>'+(RUN.ch<4?'Tantangan berikutnya ▶':'Selesaikan Level 5 ▶')+'</button></div></div>');
+ bindCommon();setProgress(RUN.ch/5);RUN.api=c.build($('#host'));RUN.t0=Date.now();
+ $('#hh').onclick=()=>{if(RUN.fin||RUN.hinted)return;RUN.hinted=1;useHint(6);feedback('bad','💡 Petunjuk (−6)',c.hint);};RUN.hinted=0;
+ $('#chk').onclick=()=>{if(RUN.fin)return;const r=RUN.api.check();if(!r){toast('Lengkapi semua jawaban dulu!');return;}RUN.att++;const frac=r.ok/r.tot,secs=(Date.now()-RUN.t0)/1000;
+  if(frac===1||RUN.att>=2){RUN.fin=true;const sp=speedFactor(secs,c.quick),got=clamp(Math.round(60*frac*(RUN.att===1?1:.7)*(.85+.15*sp))-RUN.pen,0,60),bonus=S.mode.bonus&&RUN.att===1?Math.min(got,Math.round(60*.15*sp*frac)):0;
+   award(5,60,got,$('#chk'),bonus);if(frac<1){RUN.api.reveal();miss(c.topic);sfx.bad();}else{sfx.ok();confetti(60);}$('.panel',app).classList.add('x');$('#host').classList.add('locked');
+   feedback(frac===1?'ok':'bad',frac===1?'✅ Sempurna! +'+got+' poin':'Jawaban dikunci: '+r.ok+'/'+r.tot+' benar (+'+got+' poin)','<b>Penjelasan:</b> '+RUN.api.msg+(S.mode.turn?'<br>Giliran berikutnya: '+esc(S.teams[(S.cur+1)%6].name):''));
+   $('#chk').disabled=true;$('#hh').disabled=true;$('#nx').hidden=false;RUN.ch;setProgress((RUN.ch+1)/5);afterItem();}
+  else{sfx.bad();miss(c.topic);feedback('bad','🤔 '+r.ok+' dari '+r.tot+' benar','Bagian yang berwarna merah masih salah. Perbaiki lalu periksa lagi (kesempatan terakhir, poin x0,7).');$('#chk').textContent='✔ Periksa lagi (terakhir)';}};
+ $('#nx').onclick=()=>{if(RUN.ch<4){RUN.ch++;renderCh();}else completeLevel(5);};}
+
+/* ===== MULAI ===== */
+$('#hTeam').onclick=()=>{const m=openModal('<h3>🕵️ Pilih Tim Aktif</h3><div class="tbtns">'+S.teams.map((t,i)=>'<button class="btn '+(i===S.cur?'gold':'sec')+'" data-s="'+i+'">'+esc(t.name)+' ('+totalScore(t)+')</button>').join('')+'</div>');$$('[data-s]',m).forEach(b=>b.onclick=()=>{m.remove();switchTeam(+b.dataset.s);});};
+$('#bMap').onclick=()=>{if(RUN&&screen==='level')askConfirm('Kembali ke peta? Level yang belum selesai akan diulang dari awal saat dimulai lagi.',goHub);else goHub();};
+$('#bBoard').onclick=showBoard;$('#bTch').onclick=showTeacher;
+$('#bSnd').onclick=()=>{S.muted=!S.muted;save();updateHud();if(!S.muted)sfx.ok();};
+$('#bProj').onclick=()=>{S.mode.proj=!S.mode.proj;save();document.documentElement.classList.toggle('proj',S.mode.proj);toast(S.mode.proj?'📽️ Mode proyektor aktif':'Mode proyektor nonaktif');};
+addEventListener('beforeunload',save);
+window.addEventListener('error',e=>{try{toast('⚠ Terjadi kesalahan: '+e.message);}catch(_){}});
+renderIntro();
+</script>
+</body>
+</html>
